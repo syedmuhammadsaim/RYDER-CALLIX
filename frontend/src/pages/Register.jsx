@@ -1,17 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../auth";
+import { api } from "../api";
 
 export default function Register() {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState("");
-  const { register } = useAuth();
   const nav = useNavigate();
   const submit = async (e) => {
     e.preventDefault(); setErr("");
-    try { await register(email, name, password); nav("/app"); }
+    try { await api.register({ email, full_name: name, password }); nav("/login"); }
     catch (ex) { setErr(ex.message); }
   };
   return (
