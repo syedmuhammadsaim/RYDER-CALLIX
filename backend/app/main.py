@@ -3,17 +3,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from app.config import settings
 from app.database import init_db
 from app.routers import auth, business, ai_config, faqs, calls, analytics, escalations, settings as settings_router, voice
 
 app = FastAPI(title="RYDER-CALLIX API", version="1.0.0")
 
-origins = [o.strip() for o in settings.CORS_ORIGINS.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
