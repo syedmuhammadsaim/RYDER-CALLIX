@@ -102,7 +102,7 @@ a:hover { text-decoration: underline; }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
 
 .dashboard-layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
-.sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 24px 16px; }
+.sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; min-height: 100vh; }
 .sidebar a { display: block; padding: 10px 14px; border-radius: var(--radius-sm); color: var(--text); font-weight: 500; margin-bottom: 4px; }
 .sidebar a:hover, .sidebar a.active { background: var(--lavender-soft); color: var(--coral); text-decoration: none; }
 .main-content { padding: 32px; }
