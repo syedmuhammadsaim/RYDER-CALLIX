@@ -14,9 +14,11 @@ def test_health():
 
 def test_register_and_login():
     with TestClient(app) as client:
-        r = client.post("/api/auth/register", json={"email":"a@b.com","full_name":"A","password":"secret12"})
+        import uuid
+        email = f"user-{uuid.uuid4().hex[:8]}@example.com"
+        r = client.post("/api/auth/register", json={"email":email,"full_name":"A","password":"secret12"})
         assert r.status_code == 200
         tok = r.json()["access_token"]
         r2 = client.get("/api/auth/me", headers={"Authorization":"Bearer "+tok})
         assert r2.status_code == 200
-        assert r2.json()["email"] == "a@b.com"
+        assert r2.json()["email"] == email
