@@ -1,5 +1,5 @@
-const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
-const WS = import.meta.env.VITE_WS_URL || "ws://localhost:8000";
+const API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000" : "");
+const WS = import.meta.env.VITE_WS_URL || (import.meta.env.DEV ? "ws://localhost:8000" : `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}`);
 
 export const apiUrl = API;
 export const wsUrl = WS;

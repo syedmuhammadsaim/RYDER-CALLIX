@@ -1,0 +1,13 @@
+.git
+node_modules
+frontend/node_modules
+frontend/dist
+__pycache__
+*.pyc
+.venv
+venv
+.env
+*.db
+*.sqlite
+tmp
+docs/screenshots
