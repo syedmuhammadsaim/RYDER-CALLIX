@@ -23,6 +23,7 @@ export default function Login() {
           <div className="form-group"><label>Password</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required /></div>
           <button className="btn btn-primary" type="submit" style={{width:"100%"}}>Login</button>
         </form>
+        <p style={{textAlign:"center",marginTop:16,color:"var(--muted)"}}><a href="/">Back to Home</a></p>
       </div>
     </section>
   );
