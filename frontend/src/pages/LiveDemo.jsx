@@ -7,6 +7,7 @@ export default function LiveDemo() {
   const [status, setStatus] = useState("idle");
   const [transcript, setTranscript] = useState([]);
   const [callId, setCallId] = useState(null);
+  const [recording, setRecording] = useState(false);
   const [error, setError] = useState("");
   const wsRef = useRef(null);
   const mediaRef = useRef(null);
@@ -68,6 +69,17 @@ export default function LiveDemo() {
 
   const startRecording = async () => {
     if (!user) { setError("Please log in to use the live demo."); return; }
+    // ensure websocket + call
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+      startCall();
+      await new Promise((resolve) => {
+        const check = () => {
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) resolve();
+          else setTimeout(check, 50);
+        };
+        check();
+      });
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaRef.current = stream;
@@ -82,9 +94,11 @@ export default function LiveDemo() {
           wsRef.current.send(JSON.stringify({ type: "end_utterance" }));
         }
         stream.getTracks().forEach((t) => t.stop());
+        setRecording(false);
       };
       mr.start();
       recorderRef.current = mr;
+      setRecording(true);
       setStatus("recording");
     } catch (e) {
       setError("Microphone permission denied or unavailable.");
@@ -95,6 +109,12 @@ export default function LiveDemo() {
     if (recorderRef.current && recorderRef.current.state !== "inactive") {
       recorderRef.current.stop();
     }
+    setRecording(false);
+  };
+
+  const toggleRecording = () => {
+    if (recording) stopRecording();
+    else startRecording();
   };
 
   useEffect(() => {
@@ -118,7 +138,7 @@ export default function LiveDemo() {
           </div>
           <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}>
             <button className="btn btn-primary" onClick={startCall}>Start Call</button>
-            <button className="btn btn-mint" onMouseDown={startRecording} onMouseUp={stopRecording} onTouchStart={startRecording} onTouchEnd={stopRecording}>Hold to Talk</button>
+            <button className="btn btn-mint" onClick={toggleRecording}>{recording ? "Stop & Send" : "Start Talking"}</button>
             <button className="btn btn-secondary" onClick={endCall}>End Call</button>
           </div>
           <div className="transcript-box">
