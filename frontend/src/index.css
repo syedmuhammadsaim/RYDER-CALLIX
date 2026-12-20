@@ -84,8 +84,8 @@ a:hover { text-decoration: underline; }
 }
 
 .section { padding: 60px 0; }
-.section-title { font-size: 32px; margin: 0 0 12px; }
-.section-sub { color: var(--muted); margin: 0 0 36px; }
+.section-title { font-size: 32px; margin: 0 0 12px; text-align: center; }
+.section-sub { color: var(--muted); margin: 0 0 36px; text-align: center; max-width: 640px; margin-left: auto; margin-right: auto; }
 
 .feature-card { transition: transform .2s ease; }
 .feature-card:hover { transform: translateY(-4px); }

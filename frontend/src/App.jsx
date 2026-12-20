@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth";
 import "./index.css";
 
@@ -109,11 +109,12 @@ function Protected({ children }) {
   return children;
 }
 
-export default function App() {
+function AppShell() {
+  const location = useLocation();
+  const hideChrome = location.pathname === "/login" || location.pathname === "/register";
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Navbar />
+    <>
+      {!hideChrome && <Navbar />}
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/features" element={<Features />} />
@@ -133,7 +134,16 @@ export default function App() {
           <Route path="/app/analytics" element={<Protected><AnalyticsPage /></Protected>} />
           <Route path="/app/settings" element={<Protected><SettingsPage /></Protected>} />
         </Routes>
-        <Footer />
+      {!hideChrome && <Footer />}
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppShell />
       </AuthProvider>
     </BrowserRouter>
   );
