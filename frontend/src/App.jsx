@@ -26,7 +26,7 @@ function Navbar() {
     <nav className="navbar">
       <div className="container">
         <Link to="/" className="brand">
-          <span style={{width:36,height:36,borderRadius:11,background:"linear-gradient(135deg,#ff6b8a,#b8a4ff)",display:"inline-flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,boxShadow:"0 6px 16px rgba(255,107,138,.35)"}}>R</span>
+          <img src="/ryder-logo.jpg" alt="RYDER-CALLIX" style={{width:36,height:36,borderRadius:11,objectFit:"cover",boxShadow:"0 6px 16px rgba(255,107,138,.35)"}} />
           <span className="gradient-text">RYDER-CALLIX</span>
         </Link>
         <div className="nav-links">
@@ -58,7 +58,7 @@ function Footer() {
         <div className="footer-grid">
           <div>
             <div className="brand" style={{marginBottom:10,display:"flex",alignItems:"center",gap:10}}>
-              <span style={{width:34,height:34,borderRadius:10,background:"linear-gradient(135deg,#ff6b8a,#b8a4ff)",display:"inline-flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:15,boxShadow:"0 6px 16px rgba(255,107,138,.3)"}}>R</span>
+              <img src="/ryder-logo.jpg" alt="RYDER-CALLIX" style={{width:34,height:34,borderRadius:10,objectFit:"cover",boxShadow:"0 6px 16px rgba(255,107,138,.3)"}} />
               <span className="gradient-text">RYDER-CALLIX</span>
             </div>
             <p style={{color:"var(--muted)",maxWidth:320,marginBottom:16}}>Every Call. Smarter Conversations. AI-powered voice call center for modern businesses.</p>

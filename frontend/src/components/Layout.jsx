@@ -17,7 +17,7 @@ export default function Layout({ children }) {
     <div className="dashboard-layout">
       <aside className="sidebar">
         <Link to="/" className="sidebar-brand" target="_blank" rel="noopener">
-          <span className="sidebar-logo">R</span>
+          <img src="/ryder-logo.jpg" alt="RYDER-CALLIX" className="sidebar-logo-img" />
           <span className="sidebar-brand-text">RYDER-CALLIX</span>
         </Link>
         <div className="sidebar-section-label">Menu</div>
