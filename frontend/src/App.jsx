@@ -25,14 +25,18 @@ function Navbar() {
   return (
     <nav className="navbar">
       <div className="container">
-        <Link to="/" className="brand">RYDER-CALLIX</Link>
+        <Link to="/" className="brand" style={{display:"flex",alignItems:"center",gap:8}}>
+          <span style={{width:34,height:34,borderRadius:10,background:"linear-gradient(135deg,#ff6b8a,#b8a4ff)",display:"inline-flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800}}>R</span>
+          RYDER-CALLIX
+        </Link>
         <div className="nav-links">
           <Link to="/features">Features</Link>
           <Link to="/how-it-works">How It Works</Link>
           <Link to="/live-demo">Live Demo</Link>
+          <Link to="/about">About</Link>
           {user ? (
             <>
-              <Link to="/app">Dashboard</Link>
+              <Link to="/app" className="btn btn-mint" style={{padding:"8px 16px"}}>Dashboard</Link>
               <button className="btn btn-secondary" onClick={logout} style={{padding:"8px 16px"}}>Logout</button>
             </>
           ) : (
@@ -53,8 +57,11 @@ function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <div className="brand" style={{marginBottom:8}}>RYDER-CALLIX</div>
-            <p style={{color:"var(--muted)"}}>Every Call. Smarter Conversations.</p>
+            <div className="brand" style={{marginBottom:8,display:"flex",alignItems:"center",gap:8}}>
+              <span style={{width:30,height:30,borderRadius:8,background:"linear-gradient(135deg,#ff6b8a,#b8a4ff)",display:"inline-flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:14}}>R</span>
+              RYDER-CALLIX
+            </div>
+            <p style={{color:"var(--muted)",maxWidth:300}}>Every Call. Smarter Conversations. AI-powered voice call center for modern businesses.</p>
           </div>
           <div>
             <h4>Product</h4>
@@ -73,7 +80,9 @@ function Footer() {
             <Link to="/terms">Terms</Link>
           </div>
         </div>
-        <p style={{textAlign:"center",color:"var(--muted)",marginTop:32,fontSize:13}}>© 2026 RYDER-CALLIX. All rights reserved.</p>
+        <div style={{borderTop:"1px solid var(--border)",marginTop:32,paddingTop:20,textAlign:"center",color:"var(--muted)",fontSize:13}}>
+          © 2026 RYDER-CALLIX. All rights reserved. Built with care.
+        </div>
       </div>
     </footer>
   );
