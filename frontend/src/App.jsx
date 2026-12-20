@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth";
+import Logo from "./components/Logo";
 import "./index.css";
 
 import Home from "./pages/Home";
@@ -26,7 +27,7 @@ function Navbar() {
     <nav className="navbar">
       <div className="container">
         <Link to="/" className="brand">
-          <img src="/ryder-logo.jpg" alt="RYDER-CALLIX" style={{width:36,height:36,borderRadius:11,objectFit:"cover",boxShadow:"0 6px 16px rgba(255,107,138,.35)"}} />
+          <Logo size={36} />
           <span className="gradient-text">RYDER-CALLIX</span>
         </Link>
         <div className="nav-links">
@@ -58,7 +59,7 @@ function Footer() {
         <div className="footer-grid">
           <div>
             <div className="brand" style={{marginBottom:10,display:"flex",alignItems:"center",gap:10}}>
-              <img src="/ryder-logo.jpg" alt="RYDER-CALLIX" style={{width:34,height:34,borderRadius:10,objectFit:"cover",boxShadow:"0 6px 16px rgba(255,107,138,.3)"}} />
+              <Logo size={34} />
               <span className="gradient-text">RYDER-CALLIX</span>
             </div>
             <p style={{color:"var(--muted)",maxWidth:320,marginBottom:16}}>Every Call. Smarter Conversations. AI-powered voice call center for modern businesses.</p>
