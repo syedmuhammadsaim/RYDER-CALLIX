@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.svg" alt="RYDER-CALLIX" width="96" height="96" />
+</p>
+
 <h1 align="center">RYDER-CALLIX</h1>
 
 <p align="center">
@@ -49,6 +53,18 @@ RYDER-CALLIX is an AI-powered voice call center platform. It answers customers, 
 | Auth | JWT (python-jose), bcrypt |
 | Voice | Deepgram (STT), Google Gemini (LLM), TTS provider |
 | Styling | Custom CSS design system (no Bootstrap) |
+
+---
+
+## 📸 Screenshots
+
+### Home
+
+![Home](docs/screenshots/home.png)
+
+### Dashboard
+
+![Dashboard](docs/screenshots/dashboard.png)
 
 ---
 
