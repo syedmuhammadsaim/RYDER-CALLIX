@@ -119,6 +119,8 @@ npm run dev
 
 App: http://localhost:5173
 
+Live preview: https://ryder-callix-942g8x-preview.freebuff.site
+
 ---
 
 ## 🔐 Environment Variables
