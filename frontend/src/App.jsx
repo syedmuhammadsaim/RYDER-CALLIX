@@ -25,9 +25,9 @@ function Navbar() {
   return (
     <nav className="navbar">
       <div className="container">
-        <Link to="/" className="brand" style={{display:"flex",alignItems:"center",gap:8}}>
-          <span style={{width:34,height:34,borderRadius:10,background:"linear-gradient(135deg,#ff6b8a,#b8a4ff)",display:"inline-flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800}}>R</span>
-          RYDER-CALLIX
+        <Link to="/" className="brand">
+          <span style={{width:36,height:36,borderRadius:11,background:"linear-gradient(135deg,#ff6b8a,#b8a4ff)",display:"inline-flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,boxShadow:"0 6px 16px rgba(255,107,138,.35)"}}>R</span>
+          <span className="gradient-text">RYDER-CALLIX</span>
         </Link>
         <div className="nav-links">
           <Link to="/features">Features</Link>
@@ -36,13 +36,13 @@ function Navbar() {
           <Link to="/about">About</Link>
           {user ? (
             <>
-              <Link to="/app" className="btn btn-mint" style={{padding:"8px 16px"}}>Dashboard</Link>
-              <button className="btn btn-secondary" onClick={logout} style={{padding:"8px 16px"}}>Logout</button>
+              <Link to="/app" className="btn btn-mint nav-cta" style={{padding:"9px 18px"}}>Dashboard</Link>
+              <button className="btn btn-secondary" onClick={logout} style={{padding:"9px 18px"}}>Logout</button>
             </>
           ) : (
             <>
               <Link to="/login">Login</Link>
-              <Link to="/register" className="btn btn-primary" style={{padding:"8px 16px"}}>Get Started</Link>
+              <Link to="/register" className="btn btn-primary nav-cta" style={{padding:"9px 18px"}}>Get Started</Link>
             </>
           )}
         </div>
@@ -57,31 +57,45 @@ function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <div className="brand" style={{marginBottom:8,display:"flex",alignItems:"center",gap:8}}>
-              <span style={{width:30,height:30,borderRadius:8,background:"linear-gradient(135deg,#ff6b8a,#b8a4ff)",display:"inline-flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:14}}>R</span>
-              RYDER-CALLIX
+            <div className="brand" style={{marginBottom:10,display:"flex",alignItems:"center",gap:10}}>
+              <span style={{width:34,height:34,borderRadius:10,background:"linear-gradient(135deg,#ff6b8a,#b8a4ff)",display:"inline-flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:15,boxShadow:"0 6px 16px rgba(255,107,138,.3)"}}>R</span>
+              <span className="gradient-text">RYDER-CALLIX</span>
             </div>
-            <p style={{color:"var(--muted)",maxWidth:300}}>Every Call. Smarter Conversations. AI-powered voice call center for modern businesses.</p>
+            <p style={{color:"var(--muted)",maxWidth:320,marginBottom:16}}>Every Call. Smarter Conversations. AI-powered voice call center for modern businesses.</p>
+            <div className="social">
+              <a href="#" aria-label="Twitter">𝕏</a>
+              <a href="#" aria-label="LinkedIn">in</a>
+              <a href="#" aria-label="GitHub">GH</a>
+            </div>
           </div>
           <div>
             <h4>Product</h4>
-            <Link to="/features">Features</Link><br/>
-            <Link to="/how-it-works">How It Works</Link><br/>
+            <Link to="/features">Features</Link>
+            <Link to="/how-it-works">How It Works</Link>
             <Link to="/live-demo">Live Demo</Link>
           </div>
           <div>
             <h4>Company</h4>
-            <Link to="/about">About</Link><br/>
+            <Link to="/about">About</Link>
             <Link to="/contact">Contact</Link>
           </div>
           <div>
             <h4>Legal</h4>
-            <Link to="/privacy">Privacy Policy</Link><br/>
+            <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms</Link>
           </div>
+          <div>
+            <h4>Stay updated</h4>
+            <p style={{color:"var(--muted)",fontSize:13,marginBottom:10}}>Get product news and updates.</p>
+            <div className="newsletter">
+              <input type="email" placeholder="you@company.com" />
+              <button className="btn btn-primary" style={{padding:"8px 18px",fontSize:13}}>Subscribe</button>
+            </div>
+          </div>
         </div>
-        <div style={{borderTop:"1px solid var(--border)",marginTop:32,paddingTop:20,textAlign:"center",color:"var(--muted)",fontSize:13}}>
-          © 2026 RYDER-CALLIX. All rights reserved. Built with care.
+        <div style={{borderTop:"1px solid var(--border)",marginTop:40,paddingTop:20,display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:10,color:"var(--muted)",fontSize:13,position:"relative",zIndex:1}}>
+          <span>© 2026 RYDER-CALLIX. All rights reserved.</span>
+          <span>Every Call. Smarter Conversations.</span>
         </div>
       </div>
     </footer>
