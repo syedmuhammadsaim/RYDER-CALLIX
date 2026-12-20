@@ -14,7 +14,7 @@ export default function AIConfig() {
     api.faqs().then(setFaqs).catch(()=>setFaqs([]));
     api.business().then(setBusiness).catch(()=>{});
   };
-  useEffect(load, []);
+  useEffect(() => { load(); }, []);
 
   const saveBusiness = async (e) => {
     e.preventDefault();

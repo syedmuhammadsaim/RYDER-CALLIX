@@ -5,7 +5,7 @@ import Layout from "../components/Layout";
 export default function Escalations() {
   const [items, setItems] = useState([]);
   const load = () => api.escalations().then(setItems).catch(()=>setItems([]));
-  useEffect(load, []);
+  useEffect(() => { load(); }, []);
   return (
     <Layout>
       <h1>Escalations</h1>
