@@ -11,7 +11,7 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault(); setErr("");
     try { await login(email, password); nav("/app"); }
-    catch (ex) { setErr(ex.message); }
+    catch (ex) { setErr(ex.message === "Failed to fetch" ? "Backend server not reachable. Please run start.bat first." : ex.message); }
   };
   return (
     <section className="section">
