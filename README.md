@@ -1,6 +1,24 @@
+<div align="center">
+
+<img src="docs/logo.svg" width="88" alt="RYDER-CALLIX logo" />
+
 # RYDER-CALLIX
 
-A browser voice assistant. The person speaks, the app listens, thinks, and answers with a natural voice.
+**A browser voice assistant. You speak, it listens, thinks, and answers with a natural voice.**
+
+[![Live App](https://img.shields.io/badge/live-app-ec4899?style=flat-square)](https://ryder-callix-942g8x-preview.freebuff.site)
+![React](https://img.shields.io/badge/React-19-0f172a?style=flat-square&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-8-0f172a?style=flat-square&logo=vite&logoColor=FFD62E)
+![FastAPI](https://img.shields.io/badge/FastAPI-0f172a?style=flat-square&logo=fastapi&logoColor=009688)
+![Deepgram](https://img.shields.io/badge/Deepgram-Nova--3%20%2B%20Aura--2-13EF93?style=flat-square)
+![Gemini](https://img.shields.io/badge/Gemini-Google-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-0f172a?style=flat-square)
+
+[Live app](https://ryder-callix-942g8x-preview.freebuff.site) · [Features](#features) · [Stack](#tech-stack) · [Quick start](#quick-start-windows) · [Deploy](#deployment)
+
+<img src="docs/screenshot.png" width="380" alt="RYDER-CALLIX voice page" />
+
+</div>
 
 ---
 
@@ -79,6 +97,9 @@ RYDER-CALLIX/
 │       ├── App.jsx                 # Routes
 │       ├── api.js                  # API and WebSocket URLs
 │       └── pages/LiveDemo.jsx      # The voice page
+├── docs/
+│   ├── logo.svg                    # Project logo
+│   └── screenshot.png              # Voice page screenshot
 ├── Dockerfile                      # Frontend build + backend runtime
 ├── render.yaml                     # Render blueprint
 ├── start.bat                       # Windows one-click start
