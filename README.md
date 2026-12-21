@@ -6,14 +6,15 @@
 
 **A browser voice assistant. You speak, it listens, thinks, and answers with a natural voice.**
 
-[![Live App](https://img.shields.io/badge/live-app-ec4899?style=flat-square)](https://ryder-callix-942g8x-preview.freebuff.site)
+[Live app](https://ryder-callix-942g8x-preview.freebuff.site) · [Features](#-features) · [Stack](#-tech-stack) · [Quick start](#-quick-start-windows) · [Deploy](#-deployment) · [Author](#-author)
+
+[![Open the live app](https://img.shields.io/badge/%E2%96%B6%20Live%20App-ec4899?style=for-the-badge)](https://ryder-callix-942g8x-preview.freebuff.site)
+
 ![React](https://img.shields.io/badge/React-19-0f172a?style=flat-square&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-8-0f172a?style=flat-square&logo=vite&logoColor=FFD62E)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0f172a?style=flat-square&logo=fastapi&logoColor=009688)
 ![Deepgram](https://img.shields.io/badge/Deepgram-Nova--3%20%2B%20Aura--2-13EF93?style=flat-square)
 ![Gemini](https://img.shields.io/badge/Gemini-Google-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
-
-[Live app](https://ryder-callix-942g8x-preview.freebuff.site) · [Features](#-features) · [Stack](#-tech-stack) · [Quick start](#-quick-start-windows) · [Deploy](#-deployment) · [Author](#-author)
 
 <img src="docs/screenshot.png" width="620" alt="RYDER-CALLIX voice page" />
 
@@ -242,15 +243,3 @@ Notes:
 - Email: [syedmuhammadsaim.contact@gmail.com](mailto:syedmuhammadsaim.contact@gmail.com)
 
 If this project helps you, a ⭐ on the repo is enough.
-
----
-
-<div align="center">
-
-**Live:** https://ryder-callix-942g8x-preview.freebuff.site
-
-<a href="https://ryder-callix-942g8x-preview.freebuff.site">
-  <img src="docs/logo.svg" width="44" alt="RYDER-CALLIX" />
-</a>
-
-</div>
