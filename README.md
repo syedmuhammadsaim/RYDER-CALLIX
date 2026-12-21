@@ -1,150 +1,159 @@
-<p align="center">
-  <img src="docs/logo.svg" alt="RYDER-CALLIX" width="96" height="96" />
-</p>
+# RYDER-CALLIX
 
-<h1 align="center">RYDER-CALLIX</h1>
+**Every Call. Smarter Conversations.**
 
-<p align="center">
-  <strong>Every Call. Smarter Conversations.</strong><br />
-  AI-powered voice call center SaaS for modern businesses.
-</p>
+AI voice call center. Customers speak in the browser. The AI listens, thinks, and answers with a voice.
 
-<p align="center">
-  <a href="https://github.com/syedmuhammadsaim/RYDER-CALLIX">
-    <img src="https://img.shields.io/badge/status-active-success.svg" alt="Status" />
-  </a>
-  <a href="https://github.com/syedmuhammadsaim/RYDER-CALLIX">
-    <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" />
-  </a>
-  <a href="https://github.com/syedmuhammadsaim/RYDER-CALLIX">
-    <img src="https://img.shields.io/badge/stack-React%20%2B%20FastAPI-61dafb.svg" alt="Stack" />
-  </a>
-</p>
+## Overview
+
+RYDER-CALLIX is a voice assistant app with a FastAPI backend and a React frontend.
+It does four things:
+
+1. Records your voice in the browser.
+2. Turns speech into text with Deepgram.
+3. Gets an answer from Google Gemini.
+4. Speaks the answer back to you.
+
+The AI answers in **Roman English** (Latin letters), not in Hindi or Urdu script.
 
 ---
 
-## ✨ Overview
+## Features
 
-RYDER-CALLIX is an AI-powered voice call center platform. It answers customers, resolves queries, and escalates complex cases to a human — 24/7. Customers speak in the browser; the AI transcribes, thinks, and replies with a voice. Every call is stored with its transcript, duration, and outcome.
-
----
-
-## 🚀 Features
-
-- **Browser voice calls** — Start a call, speak, and hear the AI reply. No phone line required.
-- **Speech-to-text** — Powered by Deepgram.
-- **AI responses** — Powered by Google Gemini.
-- **Text-to-speech** — Natural voice replies.
-- **Call history & details** — Review past calls, transcripts, and durations.
-- **Escalations** — Track and resolve cases that need a human.
-- **AI configuration** — Tune prompts and behavior per deployment.
-- **Analytics** — Call volume, durations, and success rates from real data.
-- **Authentication** — Secure login, registration, and per-user data isolation.
+- **Voice call in the browser** — no phone line needed.
+- **Speech to text** — Deepgram.
+- **AI answers** — Google Gemini.
+- **Voice replies** — text to speech, English voice for Roman text.
+- **Call history** — transcript, duration, and outcome for each call.
+- **Escalations** — cases that need a human.
+- **AI settings** — change the prompt and the voice per account.
+- **Analytics** — call volume, duration, and success rate from real data.
+- **Login and registration** — each user sees only their own data.
 
 ---
 
-## 🧱 Tech Stack
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React, Vite, React Router |
+| Frontend | React 19, Vite, React Router |
 | Backend | FastAPI, SQLAlchemy, Pydantic |
-| Database | SQLite (default), PostgreSQL (via `DATABASE_URL`) |
-| Auth | JWT (python-jose), bcrypt |
-| Voice | Deepgram (STT), Google Gemini (LLM), TTS provider |
-| Styling | Custom CSS design system (no Bootstrap) |
+| Database | SQLite (default) or PostgreSQL |
+| Auth | JWT, bcrypt |
+| Voice | Deepgram (speech to text), Google Gemini (answers), TTS (voice) |
+| Styling | Custom CSS |
 
 ---
 
-## 📸 Screenshots
+## Quick start (Windows)
 
-### Home
+```bat
+start.bat
+```
 
-![Home](docs/screenshots/home.png)
+The file starts the backend on `http://127.0.0.1:8000`, starts the frontend on `http://localhost:5173`, and opens the browser.
 
-### Dashboard
-
-![Dashboard](docs/screenshots/dashboard.png)
+Keep the two server windows open. Press `Ctrl+C` in a window to stop that server.
 
 ---
 
-## 📁 Project Structure
+## Manual setup
+
+### 1. Backend
+
+```bash
+cd backend
+pip install -r requirements.txt
+cp ../.env.example .env
+# open .env and add your API keys
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+API docs: <http://127.0.0.1:8000/docs>
+
+Health check: <http://127.0.0.1:8000/api/health>
+
+### 2. Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+App: <http://localhost:5173>
+
+Voice page: <http://localhost:5173/live-demo>
+
+---
+
+## Environment variables
+
+Copy `.env.example` to `.env`. Never commit `.env`.
+
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Secret for JWT signing |
+| `DATABASE_URL` | Database connection string (SQLite by default) |
+| `CORS_ORIGINS` | Frontend origins that may call the API |
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `GEMINI_MODEL` | Gemini model name |
+| `DEEPGRAM_API_KEY` | Deepgram API key for speech to text |
+| `VITE_API_URL` | Backend URL for the frontend |
+| `VITE_WS_URL` | Backend WebSocket URL for the voice page |
+
+Without the Gemini and Deepgram keys, the app still runs but voice features are off.
+
+---
+
+## Project structure
 
 ```
 RYDER-CALLIX/
-├── backend/          # FastAPI backend
-│   ├── app/          # Application code
-│   ├── tests/        # Backend tests
+├── backend/
+│   ├── app/
+│   │   ├── routers/       # API routes, including voice
+│   │   ├── services/      # Gemini and voice logic
+│   │   └── main.py
+│   ├── tests/
 │   └── requirements.txt
-├── frontend/         # React + Vite frontend
-│   ├── src/          # Source code
-│   └── public/       # Static assets
-├── .env.example      # Environment template
+├── frontend/
+│   ├── src/
+│   │   ├── pages/         # LiveDemo and the account pages
+│   │   └── api.js
+│   └── public/
+├── .env.example
+├── start.bat
 └── README.md
 ```
 
 ---
 
-## 🛠️ Getting Started
+## Deploy on Render (free)
 
-### Prerequisites
+The repo has `render.yaml` and a `Dockerfile`, so one Render web service runs the API
+and serves the app from the same address.
 
-- Python 3.10+
-- Node.js 18+
-- (Optional) Deepgram and Gemini API keys for voice features
+1. Push this repo to GitHub.
+2. In Render, choose **New → Blueprint** and pick this repo.
+3. Add the two keys when Render asks: `GEMINI_API_KEY` and `DEEPGRAM_API_KEY`.
+4. Wait for the first build, then open the service URL.
 
-### Backend setup
+Health check path: `/api/health`. Render needs no other setting.
 
-```bash
-cd backend
-python -m venv .venv
-# activate the venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-cp ../.env.example .env
-# edit .env with your keys
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
+Notes:
 
-API docs: http://127.0.0.1:8000/docs
-
-### Frontend setup
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-App: http://localhost:5173
-
-Live preview: https://ryder-callix-942g8x-preview.freebuff.site
+- Render's free disk is temporary. The SQLite database resets when the service restarts.
+- A free service sleeps after some minutes without traffic. The first request can take about a minute.
 
 ---
 
-## 🔐 Environment Variables
-
-See `.env.example`. Never commit `.env` or secrets. Key variables:
-
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | Database connection string (SQLite default) |
-| `SECRET_KEY` | Secret for JWT signing |
-| `GEMINI_API_KEY` | Google Gemini API key |
-| `GEMINI_MODEL` | Gemini model name |
-| `DEEPGRAM_API_KEY` | Deepgram API key for STT |
-
----
-
-## 🧪 Testing
+## Testing
 
 ```bash
 cd backend
 python -m pytest
 ```
-
-Frontend build check:
 
 ```bash
 cd frontend
@@ -153,15 +162,8 @@ npm run build
 
 ---
 
-## 📝 Notes
+## Notes
 
-- PostgreSQL is supported via `DATABASE_URL` (e.g. `postgresql://user:pass@host/db`). SQLite is used by default for local dev.
-- Deepgram and Gemini integrations require API keys. Without them, voice features are disabled but the app still runs.
-- Browser-based voice calling is not the same as telephone network calling. Telephony integration is future-ready via a modular layer.
-- Real DB data is used throughout; empty states are shown when there is no data.
-
----
-
-## 📄 License
-
-MIT
+- SQLite is the default for local work. Set `DATABASE_URL` to use PostgreSQL.
+- Voice calls work in the browser, not over the telephone network.
+- The voice page needs microphone permission from the browser.

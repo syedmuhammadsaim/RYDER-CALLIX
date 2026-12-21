@@ -3,7 +3,6 @@ import { AuthProvider, useAuth } from "./auth";
 import Logo from "./components/Logo";
 import "./index.css";
 
-import Home from "./pages/Home";
 import Features from "./pages/Features";
 import HowItWorks from "./pages/HowItWorks";
 import LiveDemo from "./pages/LiveDemo";
@@ -112,12 +111,12 @@ function Protected({ children }) {
 
 function AppShell() {
   const location = useLocation();
-  const hideChrome = location.pathname === "/login" || location.pathname === "/register" || location.pathname === "/live-demo" || location.pathname.startsWith("/app");
+  const hideChrome = location.pathname === "/" || location.pathname === "/login" || location.pathname === "/register" || location.pathname === "/live-demo" || location.pathname.startsWith("/app");
   return (
     <>
       {!hideChrome && <Navbar />}
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<LiveDemo />} />
           <Route path="/features" element={<Features />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/live-demo" element={<LiveDemo />} />

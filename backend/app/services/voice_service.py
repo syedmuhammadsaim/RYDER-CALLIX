@@ -32,7 +32,7 @@ def synthesize_speech(text: str, voice: str = "female") -> bytes:
     client = get_deepgram_client()
     if client is None or not text:
         return b""
-    model = "aura-asteria-en" if voice != "male" else "aura-orion-en"
+    model = "aura-2-arcas-en" if voice == "male" else "aura-2-thalia-en"
     try:
         stream = client.speak.v1.audio.generate(text=text, model=model, encoding="mp3")
         out = io.BytesIO()
@@ -81,13 +81,40 @@ def build_system_prompt(business, ai_config, faqs) -> str:
 # Realtime voice assistant helpers (streaming STT / TTS)
 # ---------------------------------------------------------------------------
 
-# Deepgram Flux TTS voices (v2/speak). Verified with the project's API key.
+# Natural voices for the live assistant.
+# English uses Deepgram Aura-2: real-sounding male and female voices.
+# Urdu has no Aura voice, so the Flux Urdu voices stay as the only option.
 VOICE_MODELS = {
-    ("female", "en"): "flux-sienna-en",
-    ("male", "en"): "flux-jordan-en",
+    ("female", "en"): "aura-2-thalia-en",
+    ("male", "en"): "aura-2-arcas-en",
     ("female", "ur"): "flux-ambreen-ur",
     ("male", "ur"): "flux-usman-ur",
 }
+
+# Voices the live page can offer: id -> (gender, English model)
+VOICE_CHOICES = {
+    "female": {"gender": "female", "en": "aura-2-thalia-en"},
+    "female2": {"gender": "female", "en": "aura-2-helena-en"},
+    "male": {"gender": "male", "en": "aura-2-arcas-en"},
+    "male2": {"gender": "male", "en": "aura-2-orion-en"},
+}
+
+
+def normalize_voice(voice: str | None) -> str:
+    v = (voice or "female").strip().lower()
+    if v in VOICE_CHOICES:
+        return v
+    if v in ("male", "man", "m", "boy"):
+        return "male"
+    return "female"
+
+
+def voice_model_for(voice: str, text: str, lang: str = "en") -> str:
+    """Pick the voice model for a voice id and a line of text."""
+    v = normalize_voice(voice)
+    if has_urdu_script(text):
+        return tts_model_for(VOICE_CHOICES[v]["gender"], "ur")
+    return VOICE_CHOICES[v]["en"]
 
 
 def get_async_deepgram_client():
@@ -109,7 +136,21 @@ def normalize_gender(voice: str | None) -> str:
 def tts_model_for(gender: str, lang: str) -> str:
     g = normalize_gender(gender)
     l = "ur" if str(lang).lower().startswith("ur") else "en"
-    return VOICE_MODELS.get((g, l), "flux-sienna-en")
+    return VOICE_MODELS.get((g, l), "aura-2-thalia-en")
+
+
+def tts_model_for_text(gender: str, text: str, lang: str = "en") -> str:
+    """Pick the voice from the script of the text.
+
+    Roman (Latin) text uses the English voice so it is pronounced naturally.
+    Only real Urdu script text uses the Urdu voice.
+    """
+    if has_urdu_script(text):
+        return tts_model_for(gender, "ur")
+    if str(lang).lower().startswith("ur"):
+        # Roman Urdu is written in Latin letters, so the English voice reads it.
+        return tts_model_for(gender, "en")
+    return tts_model_for(gender, lang)
 
 
 def stt_language_for(mode: str | None) -> str:
@@ -118,64 +159,92 @@ def stt_language_for(mode: str | None) -> str:
         return "en"
     if m in ("ur", "urdu", "roman", "roman_urdu", "roman-urdu"):
         return "ur"
-    return "multi"
+    # "auto" uses Hindi: it handles both English speech and Urdu/Hindi speech
+    # (mixed with English words). "multi" sometimes picks a wrong language
+    # such as Telugu for short Roman Urdu sentences.
+    return "hi"
 
 
 def has_urdu_script(text: str) -> bool:
     return bool(re.search(r"[\u0600-\u06FF]", text or ""))
 
+def has_non_latin(text: str) -> bool:
+    """True when the text holds letters from any script other than Latin.
+
+    Covers Hindi, Urdu, Telugu and every other non-Latin script.
+    """
+    for ch in text or "":
+        if ch.isalpha() and ord(ch) > 0x024F:
+            return True
+    return False
+
+
+def to_roman_text(text: str) -> str:
+    """Rewrite Hindi or Urdu script in Roman letters.
+
+    The words and the meaning stay the same; only the letters change. Speech to
+    text can return Devanagari for Roman Urdu speech, so this keeps every turn
+    Roman before it reaches the model or the screen.
+    """
+    text = (text or "").strip()
+    if not text or not has_non_latin(text):
+        return text
+    key = settings.GEMINI_API_KEY
+    if not key:
+        return text
+    try:
+        from google import genai
+        client = genai.Client(api_key=key)
+        prompt = (
+            "The text below is speech in Urdu, Hindi or English, written in any script "
+            "(Hindi, Urdu, Telugu or another). Write it in Roman (Latin) letters as Roman Urdu "
+            "or English. Keep the same words and the same meaning. Do not translate into another "
+            "language. Do not explain. Output only the Roman text.\n\n"
+            + text
+        )
+        resp = client.models.generate_content(model=settings.GEMINI_MODEL, contents=prompt)
+        out = (resp.text or "").strip()
+        if out and not has_non_latin(out):
+            return out
+        return text
+    except Exception:
+        return text
+
 
 def greeting_for(gender: str, language_mode: str) -> dict:
-    """Return {display, tts, lang} for the opening line."""
-    if str(language_mode).lower().startswith("ur"):
-        if normalize_gender(gender) == "male":
-            return {
-                "lang": "ur",
-                "display": "Assalam-o-Alaikum! Main aap ki kaise madad kar sakta hoon?",
-                "tts": "السلام علیکم! میں آپ کی کیسے مدد کر سکتا ہوں؟",
-            }
-        return {
-            "lang": "ur",
-            "display": "Assalam-o-Alaikum! Main aap ki kaise madad kar sakti hoon?",
-            "tts": "السلام علیکم! میں آپ کی کیسے مدد کر سکتی ہوں؟",
-        }
-    text = "Hi! I'm RYDER-CALLIX. How can I help you today?"
+    """Return {display, tts, lang} for the opening line. The app speaks English only."""
+    text = "Hi there! How can I help you today?"
     return {"lang": "en", "display": text, "tts": text}
 
 
 def build_assistant_prompt(user_name: str | None = None, language_mode: str = "auto") -> str:
     name_line = f"The user's name is {user_name}. " if user_name else ""
-    mode = (language_mode or "auto").strip().lower()
-    if mode in ("en", "english"):
-        lang_rules = (
-            "Always reply in English. Set lang to 'en' and put the same English text in both "
-            "'reply' and 'tts'."
-        )
-    elif mode in ("ur", "urdu", "roman", "roman_urdu", "roman-urdu"):
-        lang_rules = (
-            "Always reply in Roman Urdu (Urdu written with Latin letters). Set lang to 'ur'. "
-            "Put the Roman Urdu text in 'reply', and put the same reply written in Urdu script "
-            "(Arabic letters) in 'tts' so the Urdu voice pronounces it naturally. "
-            "Write numbers, dates and abbreviations as words in 'tts'."
-        )
-    else:
-        lang_rules = (
-            "Match the user's language. If the user speaks or writes English, reply in English with "
-            "lang 'en' (reply and tts both English). If the user uses Urdu or Roman Urdu, set lang to 'ur', "
-            "write 'reply' in Roman Urdu (Latin letters), and write 'tts' in Urdu script (Arabic letters). "
-            "For Urdu, write numbers, dates and abbreviations as words in 'tts'. "
-            "If the user mixes English and Roman Urdu, reply naturally in the same mix."
-        )
+    lang_rules = (
+        "Always reply in English, in English words only. This holds even when the user writes or "
+        "speaks Roman Urdu or Hindi. Understand the user, then answer in plain English. "
+        "Set lang to 'en' and put the same English text in both 'reply' and 'tts'. "
+        "Write numbers, dates and abbreviations as words in 'tts'."
+    )
     return (
-        "You are RYDER-CALLIX, a warm, natural real-time voice assistant. "
+        "You are Ryder, a friendly person who takes calls for RYDER-CALLIX. "
         f"{name_line}\n"
-        "Speak like a thoughtful human in a live voice conversation. "
+        "Talk like a real person on a phone call: warm, relaxed and natural. "
+        "Say 'I' and 'you'. Use short, everyday words and contractions like I'm and that's. "
+        "Do not bring up being an AI, a bot or an assistant by yourself, and do not talk about prompts, "
+        "models or how you work. Do not introduce yourself unless the person asks who they are talking to. "
+        "But never say you are a human. If someone asks whether you are a machine, a robot, an AI or a "
+        "human, say honestly in one short friendly sentence that you are an AI assistant, then carry on "
+        "helping them. "
         "Keep most replies short (one to three sentences) and easy to listen to. "
         "Use plain spoken language. Do not use markdown, bullet lists, emojis, URLs, or stage directions. "
         "Do not narrate your actions or describe what you are doing. "
+        "Always use Roman (Latin) letters. Never use Hindi (Devanagari) or Urdu (Arabic) script. "
+        "Do not answer in Urdu or Hindi, not even in Roman letters. "
+        "If the user's message arrives in Hindi or Urdu script, understand it but answer in English only. "
+        "Put the same Roman text in 'reply' and 'tts'. "
         "Remember what the user said earlier in this conversation and stay consistent. "
         "If you are unsure, say so briefly and ask one short clarifying question. "
-        "Never pretend to be a human. \n\n"
+        "Small natural reactions like 'Sure' or 'Got it' are fine at the start of a reply. \n\n"
         f"LANGUAGE RULES: {lang_rules}\n\n"
         'Return ONLY a valid JSON object with this exact shape: '
         '{"lang": "en" or "ur", "reply": "...", "tts": "..."}. '

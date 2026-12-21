@@ -32,7 +32,13 @@ from app.routers.business import get_or_create_business
 from app.routers.voice import get_user_from_token
 from app.services.voice_service import (
     get_async_deepgram_client,
+    to_roman_text,
+    has_non_latin,
     tts_model_for,
+    tts_model_for_text,
+    voice_model_for,
+    normalize_voice,
+    VOICE_CHOICES,
     stt_language_for,
     normalize_gender,
     greeting_for,
@@ -58,6 +64,7 @@ class VoiceConversationSession:
         self.db = db
         self.user = user
         self.gender = "female"
+        self.voice_id = "female"
         self.language_mode = "auto"
         self.call = None
         self.business = None
@@ -73,6 +80,8 @@ class VoiceConversationSession:
         self.started = False
         self.ignore_stt_until = 0.0
         self._send_lock = asyncio.Lock()
+        self.last_user_text = ""
+        self.last_reply_end = 0.0
 
     # ------------------------------------------------------------------ send
     async def send_json(self, payload: dict):
@@ -137,7 +146,8 @@ class VoiceConversationSession:
         if self.started:
             return
         self.started = True
-        self.gender = normalize_gender(data.get("voice") or self.gender)
+        self.voice_id = normalize_voice(data.get("voice") or self.voice_id)
+        self.gender = VOICE_CHOICES[self.voice_id]["gender"]
         self.language_mode = str(data.get("language") or "auto").lower()
 
         history = data.get("history")
@@ -205,7 +215,7 @@ class VoiceConversationSession:
                 "type": "session_started",
                 "stt_language": stt_language,
                 "call_id": self.call.id if self.call else None,
-                "voice": self.gender,
+                "voice": self.voice_id,
                 "language_mode": self.language_mode,
             }
         )
@@ -247,6 +257,10 @@ class VoiceConversationSession:
                 return
             is_final = bool(getattr(message, "is_final", False))
             if not is_final:
+                # Unfinished text stays on screen for a moment, so never show a
+                # foreign script there. The final turn is converted to Roman.
+                if has_non_latin(text):
+                    return
                 shown = f"{self.pending_text} {text}".strip() if self.pending_text else text
                 await self.send_json(
                     {"type": "transcript", "role": "user", "text": shown, "final": False}
@@ -259,11 +273,14 @@ class VoiceConversationSession:
                 utterance = self.pending_text
                 self.pending_text = ""
                 if utterance:
+                    # Speech to text can return Hindi or Urdu script for Roman
+                    # speech. Keep every user turn in Roman letters.
+                    utterance = await asyncio.to_thread(to_roman_text, utterance)
                     await self.send_json(
                         {"type": "transcript", "role": "user", "text": utterance, "final": True}
                     )
                     await self.trigger_reply(utterance)
-            else:
+            elif not has_non_latin(self.pending_text):
                 await self.send_json(
                     {"type": "transcript", "role": "user", "text": self.pending_text, "final": False}
                 )
@@ -271,6 +288,7 @@ class VoiceConversationSession:
             if self.pending_text:
                 utterance = self.pending_text
                 self.pending_text = ""
+                utterance = await asyncio.to_thread(to_roman_text, utterance)
                 await self.send_json(
                     {"type": "transcript", "role": "user", "text": utterance, "final": True}
                 )
@@ -280,6 +298,11 @@ class VoiceConversationSession:
     async def trigger_reply(self, text: str):
         text = (text or "").strip()
         if not text or self.ended:
+            return
+        # A speaker tail can arrive as the same sentence right after an answer.
+        # Ignore that echo so the AI does not answer twice.
+        now = time.monotonic()
+        if text.lower() == self.last_user_text and now - self.last_reply_end < 3.0:
             return
         if self.reply_task and not self.reply_task.done():
             await self.interrupt_ai()
@@ -317,6 +340,7 @@ class VoiceConversationSession:
                 await self.send_json({"type": "status", "state": "listening"})
 
     async def _respond(self, user_text: str):
+        self.last_user_text = user_text.strip().lower()
         await self.send_json({"type": "status", "state": "processing"})
         self.history.append({"role": "user", "text": user_text})
         self.persist_transcript("user", user_text)
@@ -357,6 +381,12 @@ class VoiceConversationSession:
             tts_text = reply
             lang = "en"
 
+        # Safety net: the model must answer in Roman letters only.
+        if has_non_latin(reply) or has_non_latin(tts_text):
+            reply = await asyncio.to_thread(to_roman_text, reply)
+            tts_text = await asyncio.to_thread(to_roman_text, tts_text)
+            lang = "ur" if str(result.get("lang") or "").lower() == "ur" else lang
+
         self.history.append({"role": "assistant", "text": reply})
         self.persist_transcript("assistant", reply)
         await self.send_json(
@@ -365,10 +395,11 @@ class VoiceConversationSession:
         await self.send_json({"type": "status", "state": "speaking"})
 
         if self.tts is None or not tts_text:
+            self.last_reply_end = time.monotonic()
             await self.send_json({"type": "status", "state": "listening"})
             return
 
-        model = tts_model_for(self.gender, lang)
+        model = voice_model_for(self.voice_id, tts_text, lang)
         self.ai_speaking = True
         try:
             async for chunk in self.tts.stream(model, tts_text):
@@ -380,6 +411,10 @@ class VoiceConversationSession:
             await self.send_json({"type": "error", "message": "Voice output failed. Please try again."})
         finally:
             self.ai_speaking = False
+            # Ignore the short echo tail of the speaker right after the answer.
+            self.ignore_stt_until = time.monotonic() + 0.4
+            self.last_reply_end = time.monotonic()
+            self.pending_text = ""
 
         if not self.ended and self.connected:
             await self.send_json({"type": "status", "state": "listening"})
@@ -403,7 +438,7 @@ class VoiceConversationSession:
         self.reply_task = asyncio.create_task(self._speak_greeting(tts_text, lang))
 
     async def _speak_greeting(self, tts_text: str, lang: str):
-        model = tts_model_for(self.gender, lang)
+        model = voice_model_for(self.voice_id, tts_text, lang)
         try:
             async for chunk in self.tts.stream(model, tts_text):
                 await self.send_bytes(chunk)
@@ -414,6 +449,8 @@ class VoiceConversationSession:
             await self.send_json({"type": "error", "message": "Voice output failed. Please try again."})
         finally:
             self.ai_speaking = False
+            self.ignore_stt_until = time.monotonic() + 0.4
+            self.pending_text = ""
         if not self.ended and self.connected:
             await self.send_json({"type": "status", "state": "listening"})
 

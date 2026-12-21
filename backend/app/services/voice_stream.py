@@ -18,7 +18,7 @@ logger = logging.getLogger("ryder.voice")
 class StreamingSTT:
     def __init__(self, client, language: str, on_message, on_error=None):
         self.client = client
-        self.language = language if language in ("en", "ur", "multi") else "multi"
+        self.language = language if language in ("en", "ur", "hi", "multi") else "hi"
         self.on_message = on_message
         self.on_error = on_error
         self._stack = None
@@ -135,6 +135,7 @@ class StreamingTTS:
         self._stack = None
         self._conn = None
         self._model = None
+        self._gen = None
 
     async def _ensure(self, model: str):
         if self._conn is not None and self._model == model:
@@ -152,6 +153,36 @@ class StreamingTTS:
 
     async def stream(self, model: str, text: str):
         """Yield raw linear16 PCM (16 kHz mono) chunks for `text`."""
+        if not model.startswith("flux"):
+            # Aura-2 voices (natural male and female) come from the REST speak API.
+            # Stream the audio as it is generated so replies still start fast.
+            # A dropped request is retried once, but only when no audio was sent yet.
+            for attempt in (1, 2):
+                produced = False
+                gen = self.client.speak.v1.audio.generate(
+                    text=text,
+                    model=model,
+                    encoding="linear16",
+                    sample_rate=16000,
+                    container="none",
+                )
+                self._gen = gen
+                try:
+                    async for chunk in gen:
+                        if chunk:
+                            produced = True
+                            yield chunk
+                    return
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    if produced or attempt == 2:
+                        raise
+                    logger.warning("TTS request failed, retrying once: %s", exc)
+                    await asyncio.sleep(0.3)
+                finally:
+                    self._gen = None
+            return
         await self._ensure(model)
         from deepgram.speak.v2.types import SpeakV2Speak
 
@@ -170,12 +201,21 @@ class StreamingTTS:
             # Connected / SpeechStarted / Flushed / Warning -> keep reading.
             # Audio chunks arrive between Flushed and SpeechMetadata.
 
+    async def _stop_generator(self):
+        gen = self._gen
+        self._gen = None
+        if gen is not None:
+            with contextlib.suppress(Exception):
+                await gen.aclose()
+
     async def interrupt(self):
+        await self._stop_generator()
         if self._conn is not None:
             with contextlib.suppress(Exception):
                 await self._conn.send_interrupt()
 
     async def close(self):
+        await self._stop_generator()
         conn = self._conn
         self._conn = None
         self._model = None

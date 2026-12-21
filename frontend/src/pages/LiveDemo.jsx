@@ -3,8 +3,17 @@ import { wsUrl, getToken } from "../api";
 import Logo from "../components/Logo";
 
 const VAD_STEP_MS = 32; // worklet posts 512 samples at 16 kHz (~32 ms)
-const BARGE_RMS = 0.035; // higher threshold while AI is speaking to avoid echo triggers
-const BARGE_HOLD_MS = 192; // ~200 ms of speech needed to interrupt the AI
+const BARGE_RMS = 0.025; // voice level that counts as the person talking over the AI
+const BARGE_HOLD_MS = 160; // short speech burst needed to interrupt the AI
+const DROP_AUDIO_MS = 400; // ignore AI audio that is already in flight after a stop
+
+// Voices the backend can speak with.
+const VOICES = [
+  { id: "female", name: "Thalia", kind: "Woman" },
+  { id: "female2", name: "Helena", kind: "Woman" },
+  { id: "male", name: "Arcas", kind: "Man" },
+  { id: "male2", name: "Orion", kind: "Man" },
+];
 
 function statusLabel(phase, muted, connected, active) {
   if (phase === "connecting") return active && connected === false ? "Reconnecting…" : "Connecting…";
@@ -20,6 +29,7 @@ export default function LiveDemo() {
   const [active, setActive] = useState(false);
   const [connected, setConnected] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [voice, setVoiceState] = useState("female");
   const [messages, setMessages] = useState([]);
   const [interim, setInterim] = useState("");
   const [error, setError] = useState("");
@@ -35,6 +45,7 @@ export default function LiveDemo() {
   const endingRef = useRef(false);
   const phaseRef = useRef("idle");
   const mutedRef = useRef(false);
+  const voiceRef = useRef("female");
   const messagesRef = useRef([]);
   const interimRef = useRef("");
   const speakingRef = useRef(false);
@@ -46,6 +57,8 @@ export default function LiveDemo() {
   const captureStartedRef = useRef(false);
   const vadSpeechMsRef = useRef(0);
   const bargeLockRef = useRef(false);
+  const dropAudioUntilRef = useRef(0);
+  const dropAiAudioRef = useRef(false);
   const idRef = useRef(0);
   const transcriptEndRef = useRef(null);
 
@@ -76,6 +89,19 @@ export default function LiveDemo() {
     return audioCtxRef.current;
   };
 
+  // Stop the AI answer now, keep listening, and answer the new question.
+  const stopSpeaking = () => {
+    stopPlayback();
+    serverSpeakingRef.current = false;
+    dropAiAudioRef.current = true;
+    dropAudioUntilRef.current = performance.now() + DROP_AUDIO_MS;
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      try { ws.send(JSON.stringify({ type: "interrupt" })); } catch { /* ignore */ }
+    }
+    if (activeRef.current) setPhase("listening");
+  };
+
   const stopPlayback = () => {
     const sources = activeSourcesRef.current;
     for (const src of sources) {
@@ -104,6 +130,8 @@ export default function LiveDemo() {
   const playChunk = (buffer) => {
     const ctx = audioCtxRef.current;
     if (!ctx || !buffer || !buffer.byteLength) return;
+    // Audio from an answer that was already stopped must not play.
+    if (dropAiAudioRef.current || performance.now() < dropAudioUntilRef.current) return;
     try {
       const pcm = new Int16Array(buffer);
       if (!pcm.length) return;
@@ -162,7 +190,10 @@ export default function LiveDemo() {
       if (!payload || payload.type !== "pcm") return;
       const { pcm, rms } = payload;
       const ws = wsRef.current;
-      if (!mutedRef.current && ws && ws.readyState === WebSocket.OPEN) {
+      // While the AI speaks, keep the microphone off the server. The speaker
+      // audio would come back through the mic and start a second answer.
+      const aiTalking = speakingRef.current || serverSpeakingRef.current;
+      if (!mutedRef.current && !aiTalking && ws && ws.readyState === WebSocket.OPEN) {
         try { ws.send(pcm); } catch { /* ignore */ }
       }
       // Local barge-in: user starts speaking while the AI is talking.
@@ -175,12 +206,7 @@ export default function LiveDemo() {
         if (vadSpeechMsRef.current >= BARGE_HOLD_MS && !bargeLockRef.current) {
           bargeLockRef.current = true;
           vadSpeechMsRef.current = 0;
-          stopPlayback();
-          serverSpeakingRef.current = false;
-          if (ws && ws.readyState === WebSocket.OPEN) {
-            try { ws.send(JSON.stringify({ type: "interrupt" })); } catch { /* ignore */ }
-          }
-          if (activeRef.current) setPhase("listening");
+          stopSpeaking();
           window.setTimeout(() => { bargeLockRef.current = false; }, 600);
         }
       } else {
@@ -246,10 +272,12 @@ export default function LiveDemo() {
       if (st === "processing") {
         serverSpeakingRef.current = false;
         speakingRef.current = false;
+        dropAiAudioRef.current = false; // a new answer starts here
         setPhase("processing");
       } else if (st === "speaking") {
         serverSpeakingRef.current = true;
         speakingRef.current = true;
+        dropAiAudioRef.current = false;
         setPhase("speaking");
       } else if (st === "listening") {
         serverSpeakingRef.current = false;
@@ -284,6 +312,8 @@ export default function LiveDemo() {
     if (data.type === "interrupt") {
       stopPlayback();
       serverSpeakingRef.current = false;
+      dropAiAudioRef.current = true;
+      dropAudioUntilRef.current = performance.now() + DROP_AUDIO_MS;
       if (activeRef.current) setPhase("listening");
       return;
     }
@@ -317,7 +347,7 @@ export default function LiveDemo() {
       try {
         ws.send(JSON.stringify({
           type: "start",
-          voice: "female",
+          voice: voiceRef.current,
           language: "auto",
           history,
           skip_greeting: history.length > 0,
@@ -402,6 +432,12 @@ export default function LiveDemo() {
     connectSocket();
   };
 
+  const chooseVoice = (id) => {
+    if (activeRef.current) return;
+    voiceRef.current = id;
+    setVoiceState(id);
+  };
+
   const toggleMute = () => {
     const next = !mutedRef.current;
     mutedRef.current = next;
@@ -432,6 +468,7 @@ export default function LiveDemo() {
   }, []);
 
   const statusText = statusLabel(phase, muted, connected, active);
+  const currentVoice = VOICES.find((v) => v.id === voice) || VOICES[0];
   const orbClass = [
     "voice-orb",
     `phase-${phase}`,
@@ -460,7 +497,9 @@ export default function LiveDemo() {
                 </span>
               )}
             </span>
-            <span className="voice-mode-chip">Auto language · Female voice</span>
+            <span className="voice-mode-chip">
+              English answers · {currentVoice.name} ({currentVoice.kind})
+            </span>
           </div>
 
           <div className={orbClass} aria-hidden="true">
@@ -476,6 +515,23 @@ export default function LiveDemo() {
 
           <div className="voice-state" role="status" aria-live="polite">{statusText}</div>
 
+          <div className="voice-picker">
+            <label className="voice-picker-label" htmlFor="voice-select">Voice</label>
+            <select
+              id="voice-select"
+              className="voice-select"
+              value={voice}
+              disabled={active}
+              onChange={(e) => chooseVoice(e.target.value)}
+            >
+              {VOICES.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name} — {v.kind}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="voice-controls">
             {!active ? (
               <button className="btn btn-primary voice-start" type="button" onClick={beginSession}>
@@ -483,6 +539,11 @@ export default function LiveDemo() {
               </button>
             ) : (
               <>
+                {(phase === "speaking" || phase === "processing") && (
+                  <button className="btn btn-secondary" type="button" onClick={stopSpeaking}>
+                    Stop and listen
+                  </button>
+                )}
                 <button
                   className={`btn ${muted ? "btn-mint" : "btn-secondary"}`}
                   type="button"

@@ -4,7 +4,9 @@ WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm install
 COPY frontend/ ./
-RUN npm run build
+# The image serves the API and the app from one origin, so ignore any
+# environment file that points the app at another backend.
+RUN rm -f .env.production .env.local && npm run build
 
 # Stage 2: backend runtime
 FROM python:3.12-slim
