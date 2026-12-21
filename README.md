@@ -6,7 +6,7 @@
 
 **A browser voice assistant. You speak, it listens, thinks, and answers with a natural voice.**
 
-[Live app](https://ryder-callix-942g8x-preview.freebuff.site) · [Features](#-features) · [Stack](#-tech-stack) · [Quick start](#-quick-start-windows) · [Deploy](#-deployment) · [Author](#-author)
+[🌐 Live app](https://ryder-callix-942g8x-preview.freebuff.site) · [✨ Features](#-features) · [🛠️ Stack](#-tech-stack) · [🚀 Quick start](#-quick-start-windows) · [☁️ Deploy](#-deployment) · [👤 Author](#-author)
 
 [![Open the live app](https://img.shields.io/badge/%E2%96%B6%20Live%20App-ec4899?style=for-the-badge)](https://ryder-callix-942g8x-preview.freebuff.site)
 
