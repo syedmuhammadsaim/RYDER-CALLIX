@@ -1,47 +1,84 @@
 <div align="center">
 
-<img src="docs/logo.svg" width="88" alt="RYDER-CALLIX logo" />
+  <img src="docs/logo.svg" alt="RYDER-CALLIX Logo" width="120" height="120" />
 
-# RYDER-CALLIX
+  <br />
 
-**A browser voice assistant. You speak, it listens, thinks, and answers with a natural voice.**
+  # 🎙️ RYDER-CALLIX — Voice Assistant
+  ### *Real-time browser voice chat with natural voices, English answers, and barge-in*
 
-[✨ Features](#-features) · [🛠️ Stack](#-tech-stack) · [🚀 Getting started](#-getting-started) · [☁️ Deploy](#-deployment) · [👤 Author](#-author)
-
-[![Open the live app](https://img.shields.io/badge/%E2%96%B6%20Live%20App-ec4899?style=for-the-badge)](https://ryder-callix-942g8x-preview.freebuff.site)
-
-![React](https://img.shields.io/badge/React-19-0f172a?style=flat-square&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-8-0f172a?style=flat-square&logo=vite&logoColor=FFD62E)
-![FastAPI](https://img.shields.io/badge/FastAPI-0f172a?style=flat-square&logo=fastapi&logoColor=009688)
-![Deepgram](https://img.shields.io/badge/Deepgram-Nova--3%20%2B%20Aura--2-13EF93?style=flat-square)
-![Gemini](https://img.shields.io/badge/Gemini-Google-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
-
-<img src="docs/screenshot.png" width="620" alt="RYDER-CALLIX voice page" />
+  <br />
 
   <p align="center">
-    <em>🌐 <b>RYDER-CALLIX Live App</b> &nbsp;•&nbsp; <a href="https://ryder-callix-942g8x-preview.freebuff.site" target="_blank"><b>ryder-callix-942g8x-preview.freebuff.site</b></a></em>
+    🔗 <b>Live:</b> <a href="https://ryder-callix-942g8x-preview.freebuff.site">ryder-callix-942g8x-preview.freebuff.site</a>
+  </p>
+
+  <p align="center">
+    Talk to RYDER-CALLIX in your browser. It listens, thinks, and answers with a natural voice. Pick a woman or a man voice, speak at any time, and it stops and listens — just like a real call.
+  </p>
+
+  <br />
+
+  <!-- REPO & STATUS BADGES -->
+  <p align="center">
+    <a href="https://ryder-callix-942g8x-preview.freebuff.site">
+      <img src="https://img.shields.io/badge/LIVE_APP-ryder--callix-ec4899?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live App" />
+    </a>
+    &nbsp;
+    <a href="https://github.com/syedmuhammadsaim/RYDER-CALLIX">
+      <img src="https://img.shields.io/badge/GitHub-RYDER--CALLIX-1C1917?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repo" />
+    </a>
+    &nbsp;
+    <img src="https://img.shields.io/badge/VERSION-1.0.0-9A3412?style=for-the-badge" alt="Version 1.0.0" />
+    &nbsp;
+    <img src="https://img.shields.io/badge/VOICE-NATURAL_%26_BARGE--IN-15803D?style=for-the-badge" alt="Voice Natural and Barge-in" />
+  </p>
+
+  <!-- TECH STACK BADGES -->
+  <p align="center">
+    <a href="https://react.dev/"><img src="https://img.shields.io/badge/React_19-3776AB?style=for-the-badge&logo=react&logoColor=white" alt="React" /></a>
+    &nbsp;
+    <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite_8-FFD62E?style=for-the-badge&logo=vite&logoColor=black" alt="Vite" /></a>
+    &nbsp;
+    <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" /></a>
+    &nbsp;
+    <a href="https://deepgram.com/"><img src="https://img.shields.io/badge/Deepgram-Nova--3_%2B_Aura--2-13EF93?style=for-the-badge" alt="Deepgram" /></a>
+    &nbsp;
+    <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini-Google-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini" /></a>
+  </p>
+
+  <br />
+
+  <!-- QUICK NAVIGATION LINKS -->
+  <p align="center">
+    <a href="#features"><b>✨ Features</b></a> &nbsp;•&nbsp;
+    <a href="#tech-stack"><b>🛠️ Tech stack</b></a> &nbsp;•&nbsp;
+    <a href="#getting-started"><b>🚀 Getting started</b></a> &nbsp;•&nbsp;
+    <a href="#structure"><b>📂 Project structure</b></a> &nbsp;•&nbsp;
+    <a href="#deployment"><b>☁️ Deployment</b></a> &nbsp;•&nbsp;
+    <a href="#author"><b>👤 Author</b></a>
+  </p>
+
+  <br />
+
+  <!-- LIVE WEBSITE PREVIEW -->
+  <img src="docs/screenshot.png" alt="RYDER-CALLIX voice page preview" width="100%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);" />
+
+  <br />
+
+  <p align="center">
+    <em>🌐 <b>RYDER-CALLIX Live Platform</b> &nbsp;•&nbsp; Deployed via Cloudflare tunnel &nbsp;•&nbsp; <a href="https://ryder-callix-942g8x-preview.freebuff.site" target="_blank"><b>ryder-callix-942g8x-preview.freebuff.site</b></a></em>
   </p>
 
 </div>
 
----
-
-## 📑 Table of contents
-
-- [Overview](#-overview)
-- [Features](#-features)
-- [Tech stack](#-tech-stack)
-- [Getting started](#-getting-started)
-- [Project structure](#-project-structure)
-- [Environment variables](#-environment-variables)
-- [Voice WebSocket API](#-voice-websocket-api)
-- [Scripts](#-scripts)
-- [Deployment](#-deployment)
-- [Notes](#-notes)
-- [Author](#-author)
+<br />
 
 ---
 
+<br />
+
+<a id="overview"></a>
 ## 📖 Overview
 
 RYDER-CALLIX is a small full-stack app for real-time voice chat.
@@ -56,21 +93,33 @@ RYDER-CALLIX is a small full-stack app for real-time voice chat.
 
 The home page is the voice page. There is one section and one job: talk.
 
+<br />
+
 ---
 
+<br />
+
+<a id="features"></a>
 ## ✨ Features
 
-- **Live voice chat** — microphone in, voice out. No phone line needed.
-- **Barge-in** — speak while the AI talks, and it stops and listens.
-- **Stop button** — "Stop and listen" ends the answer by hand.
-- **Four voices** — Thalia and Helena (women), Arcas and Orion (men).
-- **English answers** — replies are always plain English.
-- **Roman text only** — Hindi, Urdu or other scripts in speech are written in Roman letters.
-- **Turn history** — the text of each turn stays on screen.
-- **Call records** — a signed-in user gets each call saved with its transcript.
+| Capability | What it does |
+|---|---|
+| **Live voice chat** | Microphone in, voice out. No phone line needed. |
+| **Barge-in** | Speak while the AI talks, and it stops and listens. |
+| **Stop button** | "Stop and listen" ends the answer by hand. |
+| **Four voices** | Thalia and Helena (women), Arcas and Orion (men). |
+| **English answers** | Replies are always plain English. |
+| **Roman text only** | Hindi, Urdu or other scripts in speech are written in Roman letters. |
+| **Turn history** | The text of each turn stays on screen. |
+| **Call records** | A signed-in user gets each call saved with its transcript. |
+
+<br />
 
 ---
 
+<br />
+
+<a id="tech-stack"></a>
 ## 🛠️ Tech stack
 
 | Layer | Technology |
@@ -84,8 +133,13 @@ The home page is the voice page. There is one section and one job: talk.
 | Database | SQLite (default) or PostgreSQL |
 | Auth | JWT, bcrypt |
 
+<br />
+
 ---
 
+<br />
+
+<a id="getting-started"></a>
 ## 🚀 Getting started
 
 ### Windows (one click)
@@ -120,9 +174,14 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 - App: `http://localhost:5173`
 
+<br />
+
 ---
 
-## 📁 Project structure
+<br />
+
+<a id="structure"></a>
+## 📂 Project structure
 
 ```
 RYDER-CALLIX/
@@ -156,8 +215,13 @@ RYDER-CALLIX/
 └── .env.example
 ```
 
+<br />
+
 ---
 
+<br />
+
+<a id="env"></a>
 ## ⚙️ Environment variables
 
 Copy `.env.example` to `.env`. Never commit `.env`.
@@ -175,8 +239,13 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 
 Without the Gemini and Deepgram keys the app starts, but voice features stay off.
 
+<br />
+
 ---
 
+<br />
+
+<a id="api"></a>
 ## 🔌 Voice WebSocket API
 
 Endpoint: `WS /api/voice/conversation?token=<jwt>`
@@ -201,8 +270,13 @@ Endpoint: `WS /api/voice/conversation?token=<jwt>`
 | `{"type":"interrupt"}` | Drop local audio now |
 | binary frames | 16 kHz mono linear16 PCM of the answer |
 
+<br />
+
 ---
 
+<br />
+
+<a id="scripts"></a>
 ## 📜 Scripts
 
 **Frontend**
@@ -221,8 +295,13 @@ python -m pytest                      # tests
 python -m uvicorn app.main:app --reload
 ```
 
+<br />
+
 ---
 
+<br />
+
+<a id="deployment"></a>
 ## ☁️ Deployment
 
 `render.yaml` and `Dockerfile` are ready. One Render web service runs the API and serves the built app from the same address.
@@ -238,8 +317,13 @@ Notes:
 - Render's free disk is temporary, so the SQLite database resets on restart.
 - A free service sleeps after idle time. The first request can take about a minute.
 
+<br />
+
 ---
 
+<br />
+
+<a id="notes"></a>
 ## 📝 Notes
 
 - The browser needs microphone permission. Voice works only on `https` or `localhost`.
@@ -247,8 +331,13 @@ Notes:
 - If someone asks whether it is a machine, it says yes in one short sentence, then carries on.
 - Telephony is not included. The app runs in the browser only.
 
+<br />
+
 ---
 
+<br />
+
+<a id="author"></a>
 ## 👤 Author
 
 **Syed Muhammad Saim**
@@ -259,3 +348,9 @@ Notes:
 - **Repository:** [syedmuhammadsaim/RYDER-CALLIX](https://github.com/syedmuhammadsaim/RYDER-CALLIX)
 - **Status:** Verified Active Production Platform
 - **Contributions:** Open to Pull Requests, Code Reviews & Community Discussions
+
+<br />
+
+<div align="center">
+  <sub>Built with ❤️ for real-time voice interaction, natural speech, and a clean developer experience.</sub>
+</div>
