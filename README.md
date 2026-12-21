@@ -265,9 +265,13 @@ Notes:
 
 ## 👤 Author
 
+<br />
+
 **Syed Muhammad Saim**
+* **🌐 Live Platform:** [https://ryder-callix-942g8x-preview.freebuff.site](https://ryder-callix-942g8x-preview.freebuff.site)
+* **GitHub:** [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
+* **Email:** [syedmuhammadsaim.contact@gmail.com](mailto:syedmuhammadsaim.contact@gmail.com)
+* **Repository:** [syedmuhammadsaim/RYDER-CALLIX](https://github.com/syedmuhammadsaim/RYDER-CALLIX)
+* **Status:** Verified Active Production Platform
+* **Contributions:** Open to Pull Requests, Code Reviews & Community Discussions
 
-- GitHub: [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
-- Email: [syedmuhammadsaim.contact@gmail.com](mailto:syedmuhammadsaim.contact@gmail.com)
-
-If this project helps you, a ⭐ on the repo is enough.
