@@ -1,6 +1,4 @@
 import { useState, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { useAuth } from "../auth";
 import { wsUrl, getToken } from "../api";
 import Logo from "../components/Logo";
 
@@ -8,12 +6,9 @@ const VAD_STEP_MS = 32; // worklet posts 512 samples at 16 kHz (~32 ms)
 const BARGE_RMS = 0.035; // higher threshold while AI is speaking to avoid echo triggers
 const BARGE_HOLD_MS = 192; // ~200 ms of speech needed to interrupt the AI
 
-function statusLabel(phase, muted, connected, active, textOnly) {
+function statusLabel(phase, muted, connected, active) {
   if (phase === "connecting") return active && connected === false ? "Reconnecting…" : "Connecting…";
-  if (phase === "listening") {
-    if (textOnly) return "Ready for your message";
-    return muted ? "Muted — unmute to speak" : "Listening…";
-  }
+  if (phase === "listening") return muted ? "Muted — unmute to speak" : "Listening…";
   if (phase === "processing") return "Thinking…";
   if (phase === "speaking") return "Speaking…";
   if (phase === "error") return "Something went wrong";
@@ -21,23 +16,13 @@ function statusLabel(phase, muted, connected, active, textOnly) {
 }
 
 export default function LiveDemo() {
-  const { user } = useAuth();
-
   const [phase, setPhaseState] = useState("idle");
   const [active, setActive] = useState(false);
-  const [textOnly, setTextOnly] = useState(false);
   const [connected, setConnected] = useState(false);
   const [muted, setMuted] = useState(false);
   const [messages, setMessages] = useState([]);
   const [interim, setInterim] = useState("");
   const [error, setError] = useState("");
-  const [textInput, setTextInput] = useState("");
-  const [gender, setGender] = useState(() => {
-    try { return localStorage.getItem("rc_voice") || "female"; } catch { return "female"; }
-  });
-  const [languageMode, setLanguageMode] = useState(() => {
-    try { return localStorage.getItem("rc_lang") || "auto"; } catch { return "auto"; }
-  });
 
   // Refs keep long-lived async callbacks (WebSocket / worklet) up to date.
   const wsRef = useRef(null);
@@ -50,8 +35,6 @@ export default function LiveDemo() {
   const endingRef = useRef(false);
   const phaseRef = useRef("idle");
   const mutedRef = useRef(false);
-  const genderRef = useRef(gender);
-  const languageRef = useRef(languageMode);
   const messagesRef = useRef([]);
   const interimRef = useRef("");
   const speakingRef = useRef(false);
@@ -60,23 +43,11 @@ export default function LiveDemo() {
   const activeSourcesRef = useRef(new Set());
   const reconnectAttemptsRef = useRef(0);
   const reconnectTimerRef = useRef(null);
-  const pendingTextRef = useRef("");
-  const textOnlyRef = useRef(false);
   const captureStartedRef = useRef(false);
   const vadSpeechMsRef = useRef(0);
   const bargeLockRef = useRef(false);
   const idRef = useRef(0);
   const transcriptEndRef = useRef(null);
-
-  useEffect(() => {
-    genderRef.current = gender;
-    try { localStorage.setItem("rc_voice", gender); } catch { /* ignore */ }
-  }, [gender]);
-
-  useEffect(() => {
-    languageRef.current = languageMode;
-    try { localStorage.setItem("rc_lang", languageMode); } catch { /* ignore */ }
-  }, [languageMode]);
 
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -92,14 +63,6 @@ export default function LiveDemo() {
     const msg = { id: ++idRef.current, role, text };
     messagesRef.current = [...messagesRef.current, msg];
     setMessages(messagesRef.current);
-  };
-
-  const clearChat = () => {
-    messagesRef.current = [];
-    setMessages([]);
-    setInterim("");
-    interimRef.current = "";
-    setError("");
   };
 
   // ----- audio -------------------------------------------------------------
@@ -259,9 +222,6 @@ export default function LiveDemo() {
     setConnected(false);
     setInterim("");
     interimRef.current = "";
-    pendingTextRef.current = "";
-    textOnlyRef.current = false;
-    setTextOnly(false);
     setActive(false);
     setPhase("idle");
   };
@@ -273,11 +233,10 @@ export default function LiveDemo() {
       setConnected(true);
       reconnectAttemptsRef.current = 0;
       setError("");
-      if (!textOnlyRef.current && mediaStreamRef.current && !captureStartedRef.current) {
+      if (mediaStreamRef.current && !captureStartedRef.current) {
         startCapture().catch((e) => {
-          setError(`Microphone setup failed: ${e?.message || e}. You can still type.`);
-          textOnlyRef.current = true;
-          setTextOnly(true);
+          endSession(false);
+          setError(`Microphone setup failed: ${e?.message || e}. Please try again.`);
         });
       }
       return;
@@ -355,21 +314,14 @@ export default function LiveDemo() {
       if (wsRef.current !== ws) return;
       setConnected(true);
       const history = messagesRef.current.slice(-20).map((m) => ({ role: m.role, text: m.text }));
-      const skipGreeting = history.length > 0 || textOnlyRef.current;
       try {
         ws.send(JSON.stringify({
           type: "start",
-          voice: genderRef.current,
-          language: languageRef.current,
+          voice: "female",
+          language: "auto",
           history,
-          skip_greeting: skipGreeting,
+          skip_greeting: history.length > 0,
         }));
-        const pending = pendingTextRef.current;
-        pendingTextRef.current = "";
-        if (pending) {
-          addMessage("user", pending);
-          ws.send(JSON.stringify({ type: "text", text: pending }));
-        }
       } catch { /* ignore */ }
     };
 
@@ -405,7 +357,7 @@ export default function LiveDemo() {
     };
   };
 
-  const beginSession = async (textOnly, initialText = "") => {
+  const beginSession = async () => {
     if (activeRef.current) return;
     ensureAudioContext(); // create/resume inside the user gesture (needed on iOS)
     setError("");
@@ -422,35 +374,29 @@ export default function LiveDemo() {
     endingRef.current = false;
     activeRef.current = true;
     reconnectAttemptsRef.current = 0;
-    textOnlyRef.current = textOnly;
-    pendingTextRef.current = initialText || "";
-    setTextOnly(textOnly);
     setActive(true);
     setPhase("connecting");
 
-    if (!textOnly) {
-      try {
-        if (!navigator.mediaDevices?.getUserMedia) {
-          throw new Error("Microphone is not supported in this browser");
-        }
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-            channelCount: 1,
-          },
-        });
-        mediaStreamRef.current = stream;
-      } catch (e) {
-        activeRef.current = false;
-        setActive(false);
-        setTextOnly(false);
-        setPhase("idle");
-        setError("Microphone permission was denied or is unavailable. You can type a message instead.");
-        cleanupAudio();
-        return;
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("Microphone is not supported in this browser");
       }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+        },
+      });
+      mediaStreamRef.current = stream;
+    } catch (e) {
+      activeRef.current = false;
+      setActive(false);
+      setPhase("idle");
+      setError("Microphone permission was denied or is unavailable. Allow microphone access and try again.");
+      cleanupAudio();
+      return;
     }
     if (!activeRef.current) return;
     connectSocket();
@@ -462,34 +408,6 @@ export default function LiveDemo() {
     setMuted(next);
     if (mediaStreamRef.current) {
       mediaStreamRef.current.getAudioTracks().forEach((t) => { t.enabled = !next; });
-    }
-  };
-
-  const sendText = async (e) => {
-    e.preventDefault();
-    const text = textInput.trim();
-    if (!text) return;
-    if (!activeRef.current) {
-      setTextInput("");
-      await beginSession(true, text);
-      return;
-    }
-    const ws = wsRef.current;
-    if (!ws || ws.readyState !== WebSocket.OPEN) {
-      setError("Still connecting. Please wait a moment.");
-      return;
-    }
-    setTextInput("");
-    // Sending text while the AI is talking acts as an interruption.
-    if (speakingRef.current || serverSpeakingRef.current) {
-      stopPlayback();
-      serverSpeakingRef.current = false;
-    }
-    addMessage("user", text);
-    try {
-      ws.send(JSON.stringify({ type: "text", text }));
-    } catch {
-      setError("Could not send your message.");
     }
   };
 
@@ -513,7 +431,7 @@ export default function LiveDemo() {
     };
   }, []);
 
-  const statusText = statusLabel(phase, muted, connected, active, textOnly);
+  const statusText = statusLabel(phase, muted, connected, active);
   const orbClass = [
     "voice-orb",
     `phase-${phase}`,
@@ -524,43 +442,25 @@ export default function LiveDemo() {
 
   return (
     <div className="voice-page">
-      <header className="voice-topbar">
-        <div className="container voice-topbar-inner">
-          <Link to="/" className="voice-brand">
+      <main className="container voice-main">
+        <div className="card voice-card">
+          <h1 className="voice-title">
             <Logo size={34} />
             <span>RYDER-CALLIX</span>
-          </Link>
-          <nav className="voice-nav">
-            <Link to="/">Home</Link>
-            {user ? <Link to="/app">Dashboard</Link> : <Link to="/login">Login</Link>}
-          </nav>
-        </div>
-      </header>
+          </h1>
 
-      <main className="container voice-main">
-        <div className="voice-intro">
-          <h1>Talk to <span className="gradient-text">RYDER-CALLIX</span></h1>
-          <p>Press start once, then just talk. The assistant listens, replies and listens again automatically.</p>
-        </div>
-
-        <div className="card voice-card">
           <div className="voice-toprow">
             <span className="voice-badges">
               <span className={`voice-conn ${connected ? "on" : ""}`}>
                 <i /> {connLabel}
               </span>
               {active && (
-                <span className={`voice-mic ${textOnly ? "text" : muted ? "off" : "on"}`}>
-                  <i /> {textOnly ? "Text mode" : muted ? "Mic muted" : "Mic on"}
+                <span className={`voice-mic ${muted ? "off" : "on"}`}>
+                  <i /> {muted ? "Mic muted" : "Mic on"}
                 </span>
               )}
             </span>
-            <span className="voice-mode-chip">
-              {languageMode === "ur" ? "Roman Urdu" : languageMode === "en" ? "English" : "Auto language"}
-              {" · "}
-              {gender === "male" ? "Male voice" : "Female voice"}
-              {active && textOnly ? " · Text mode" : ""}
-            </span>
+            <span className="voice-mode-chip">Auto language · Female voice</span>
           </div>
 
           <div className={orbClass} aria-hidden="true">
@@ -578,21 +478,19 @@ export default function LiveDemo() {
 
           <div className="voice-controls">
             {!active ? (
-              <button className="btn btn-primary voice-start" type="button" onClick={() => beginSession(false)}>
+              <button className="btn btn-primary voice-start" type="button" onClick={beginSession}>
                 Start Conversation
               </button>
             ) : (
               <>
-                {!textOnly && (
-                  <button
-                    className={`btn ${muted ? "btn-mint" : "btn-secondary"}`}
-                    type="button"
-                    onClick={toggleMute}
-                    aria-pressed={muted}
-                  >
-                    {muted ? "Unmute" : "Mute"}
-                  </button>
-                )}
+                <button
+                  className={`btn ${muted ? "btn-mint" : "btn-secondary"}`}
+                  type="button"
+                  onClick={toggleMute}
+                  aria-pressed={muted}
+                >
+                  {muted ? "Unmute" : "Mute"}
+                </button>
                 <button className="btn btn-danger" type="button" onClick={() => endSession(true)}>
                   End Conversation
                 </button>
@@ -600,34 +498,12 @@ export default function LiveDemo() {
             )}
           </div>
 
-          {!active && messages.length === 0 && (
-            <p className="voice-hint">Your browser will ask for microphone permission when you start. You can also type below.</p>
-          )}
-
           {error && <div className="voice-error" role="alert">{error}</div>}
-
-          <div className="voice-settings">
-            <label>
-              <span>Voice</span>
-              <select value={gender} onChange={(e) => setGender(e.target.value)} disabled={active}>
-                <option value="female">Female</option>
-                <option value="male">Male</option>
-              </select>
-            </label>
-            <label>
-              <span>Language</span>
-              <select value={languageMode} onChange={(e) => setLanguageMode(e.target.value)} disabled={active}>
-                <option value="auto">Auto (English / Roman Urdu)</option>
-                <option value="en">English</option>
-                <option value="ur">Roman Urdu (Urdu voice)</option>
-              </select>
-            </label>
-          </div>
 
           <div className="voice-transcript" aria-live="polite">
             {messages.length === 0 && !interim && (
               <div className="voice-empty">
-                {active ? "Start speaking — your words will appear here." : "Your conversation will appear here."}
+                {active ? "Start speaking — your words will appear here." : "Press Start Conversation and talk to RYDER-CALLIX."}
               </div>
             )}
             {messages.map((m) => (
@@ -644,28 +520,6 @@ export default function LiveDemo() {
             )}
             <div ref={transcriptEndRef} />
           </div>
-
-          <form className="voice-textform" onSubmit={sendText}>
-            <input
-              type="text"
-              value={textInput}
-              onChange={(e) => setTextInput(e.target.value)}
-              placeholder={active ? "Type a message instead…" : "Type a message to chat without a microphone…"}
-              aria-label="Message"
-              disabled={active && !connected}
-            />
-            <button
-              className="btn btn-mint"
-              type="submit"
-              disabled={!textInput.trim() || (active && !connected)}
-            >
-              Send
-            </button>
-          </form>
-
-          {!active && messages.length > 0 && (
-            <button className="voice-clear" type="button" onClick={clearChat}>Clear transcript</button>
-          )}
         </div>
       </main>
     </div>
