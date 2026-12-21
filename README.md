@@ -22,11 +22,15 @@
 
 ---
 
+<br />
+
 ## 🌐 Live
 
 **App:** https://ryder-callix-942g8x-preview.freebuff.site
 
 ---
+
+<br />
 
 ## 📖 Overview
 
@@ -44,6 +48,8 @@ The home page is the voice page. There is one section and one job: talk.
 
 ---
 
+<br />
+
 ## ✨ Features
 
 - **Live voice chat** — microphone in, voice out. No phone line needed.
@@ -56,6 +62,8 @@ The home page is the voice page. There is one section and one job: talk.
 - **Call records** — a signed-in user gets each call saved with its transcript.
 
 ---
+
+<br />
 
 ## 🛠️ Tech stack
 
@@ -71,6 +79,8 @@ The home page is the voice page. There is one section and one job: talk.
 | Auth | JWT, bcrypt |
 
 ---
+
+<br />
 
 ## 📁 Project structure
 
@@ -108,6 +118,8 @@ RYDER-CALLIX/
 
 ---
 
+<br />
+
 ## 🚀 Quick start (Windows)
 
 ```bat
@@ -118,7 +130,10 @@ The file starts the backend on `http://127.0.0.1:8000`, starts the frontend on `
 
 ---
 
+<br />
+
 ## 💻 Manual setup
+<br />
 
 ### Backend
 
@@ -131,6 +146,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 - Health check: `http://127.0.0.1:8000/api/health`
 - API docs: `http://127.0.0.1:8000/docs`
+<br />
 
 ### Frontend
 
@@ -143,6 +159,8 @@ npm run dev -- --host 127.0.0.1 --port 5173
 - App: `http://localhost:5173`
 
 ---
+
+<br />
 
 ## ⚙️ Environment variables
 
@@ -162,6 +180,8 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 Without the Gemini and Deepgram keys the app starts, but voice features stay off.
 
 ---
+
+<br />
 
 ## 🔌 Voice WebSocket
 
@@ -189,6 +209,8 @@ Endpoint: `WS /api/voice/conversation?token=<jwt>`
 
 ---
 
+<br />
+
 ## 📜 Scripts
 
 **Frontend**
@@ -209,6 +231,8 @@ python -m uvicorn app.main:app --reload
 
 ---
 
+<br />
+
 ## ☁️ Deployment
 
 `render.yaml` and `Dockerfile` are ready. One Render web service runs the API and serves the built app from the same address.
@@ -226,6 +250,8 @@ Notes:
 
 ---
 
+<br />
+
 ## 📝 Notes
 
 - The browser needs microphone permission. Voice works only on `https` or `localhost`.
@@ -234,6 +260,8 @@ Notes:
 - Telephony is not included. The app runs in the browser only.
 
 ---
+
+<br />
 
 ## 👤 Author
 
