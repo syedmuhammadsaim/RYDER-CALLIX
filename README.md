@@ -30,14 +30,6 @@
 
 <br />
 
-## 🌐 Live
-
-**App:** https://ryder-callix-942g8x-preview.freebuff.site
-
----
-
-<br />
-
 ## 📖 Overview
 
 RYDER-CALLIX is a small full-stack app for real-time voice chat.
