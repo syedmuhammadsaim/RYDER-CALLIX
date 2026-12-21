@@ -1,34 +1,41 @@
 # RYDER-CALLIX
 
-**Every Call. Smarter Conversations.**
+A browser voice assistant. The person speaks, the app listens, thinks, and answers with a natural voice.
 
-AI voice call center. Customers speak in the browser. The AI listens, thinks, and answers with a voice.
+---
+
+## Live
+
+**App:** https://ryder-callix-942g8x-preview.freebuff.site
+
+---
 
 ## Overview
 
-RYDER-CALLIX is a voice assistant app with a FastAPI backend and a React frontend.
-It does four things:
+RYDER-CALLIX is a small full-stack app for real-time voice chat.
 
-1. Records your voice in the browser.
-2. Turns speech into text with Deepgram.
-3. Gets an answer from Google Gemini.
-4. Speaks the answer back to you.
+| Step | What happens |
+|---|---|
+| 1 | The browser captures the microphone as raw PCM audio. |
+| 2 | The audio goes to the backend over a WebSocket. |
+| 3 | Deepgram turns speech into text. |
+| 4 | Google Gemini writes the answer in English. |
+| 5 | Deepgram Aura-2 speaks the answer back. |
 
-The AI answers in **Roman English** (Latin letters), not in Hindi or Urdu script.
+The home page is the voice page. There is one section and one job: talk.
 
 ---
 
 ## Features
 
-- **Voice call in the browser** — no phone line needed.
-- **Speech to text** — Deepgram.
-- **AI answers** — Google Gemini.
-- **Voice replies** — text to speech, English voice for Roman text.
-- **Call history** — transcript, duration, and outcome for each call.
-- **Escalations** — cases that need a human.
-- **AI settings** — change the prompt and the voice per account.
-- **Analytics** — call volume, duration, and success rate from real data.
-- **Login and registration** — each user sees only their own data.
+- **Live voice chat** — microphone in, voice out. No phone line needed.
+- **Barge-in** — speak while the AI talks, and it stops and listens.
+- **Stop button** — "Stop and listen" ends the answer by hand.
+- **Four voices** — Thalia and Helena (women), Arcas and Orion (men).
+- **English answers** — replies are always plain English.
+- **Roman text only** — Hindi, Urdu or other scripts in speech are written in Roman letters.
+- **Turn history** — the text of each turn stays on screen.
+- **Call records** — a signed-in user gets each call saved with its transcript.
 
 ---
 
@@ -38,10 +45,45 @@ The AI answers in **Roman English** (Latin letters), not in Hindi or Urdu script
 |---|---|
 | Frontend | React 19, Vite, React Router |
 | Backend | FastAPI, SQLAlchemy, Pydantic |
+| Realtime | WebSocket, 16 kHz mono linear16 PCM |
+| Speech to text | Deepgram Nova-3 (live stream) |
+| Answers | Google Gemini |
+| Voice | Deepgram Aura-2 (streamed PCM) |
 | Database | SQLite (default) or PostgreSQL |
 | Auth | JWT, bcrypt |
-| Voice | Deepgram (speech to text), Google Gemini (answers), TTS (voice) |
-| Styling | Custom CSS |
+
+---
+
+## Project structure
+
+```
+RYDER-CALLIX/
+├── backend/
+│   ├── app/
+│   │   ├── main.py                 # FastAPI app, serves the built frontend
+│   │   ├── config.py               # Settings from .env
+│   │   ├── routers/
+│   │   │   ├── voice_conversation.py   # WebSocket voice session
+│   │   │   ├── voice.py                # One-shot voice endpoints
+│   │   │   └── ...                     # auth, calls, analytics, settings
+│   │   └── services/
+│   │       ├── voice_service.py    # Prompts, voices, Gemini calls
+│   │       └── voice_stream.py     # Deepgram STT and TTS streams
+│   ├── tests/
+│   └── requirements.txt
+├── frontend/
+│   ├── public/
+│   │   ├── audio-worklet.js        # Microphone to 16 kHz PCM
+│   │   └── favicon.svg
+│   └── src/
+│       ├── App.jsx                 # Routes
+│       ├── api.js                  # API and WebSocket URLs
+│       └── pages/LiveDemo.jsx      # The voice page
+├── Dockerfile                      # Frontend build + backend runtime
+├── render.yaml                     # Render blueprint
+├── start.bat                       # Windows one-click start
+└── .env.example
+```
 
 ---
 
@@ -51,29 +93,25 @@ The AI answers in **Roman English** (Latin letters), not in Hindi or Urdu script
 start.bat
 ```
 
-The file starts the backend on `http://127.0.0.1:8000`, starts the frontend on `http://localhost:5173`, and opens the browser.
-
-Keep the two server windows open. Press `Ctrl+C` in a window to stop that server.
+The file starts the backend on `http://127.0.0.1:8000`, starts the frontend on `http://localhost:5173`, and opens the browser. Keep both windows open.
 
 ---
 
 ## Manual setup
 
-### 1. Backend
+### Backend
 
 ```bash
 cd backend
 pip install -r requirements.txt
-cp ../.env.example .env
-# open .env and add your API keys
+cp ../.env.example .env     # then add your API keys
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-API docs: <http://127.0.0.1:8000/docs>
+- Health check: `http://127.0.0.1:8000/api/health`
+- API docs: `http://127.0.0.1:8000/docs`
 
-Health check: <http://127.0.0.1:8000/api/health>
-
-### 2. Frontend
+### Frontend
 
 ```bash
 cd frontend
@@ -81,9 +119,7 @@ npm install
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-App: <http://localhost:5173>
-
-Voice page: <http://localhost:5173/live-demo>
+- App: `http://localhost:5173`
 
 ---
 
@@ -95,75 +131,93 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 |---|---|
 | `SECRET_KEY` | Secret for JWT signing |
 | `DATABASE_URL` | Database connection string (SQLite by default) |
-| `CORS_ORIGINS` | Frontend origins that may call the API |
+| `CORS_ORIGINS` | Origins allowed to call the API |
 | `GEMINI_API_KEY` | Google Gemini API key |
 | `GEMINI_MODEL` | Gemini model name |
-| `DEEPGRAM_API_KEY` | Deepgram API key for speech to text |
-| `VITE_API_URL` | Backend URL for the frontend |
-| `VITE_WS_URL` | Backend WebSocket URL for the voice page |
+| `DEEPGRAM_API_KEY` | Deepgram key for speech to text and voice |
+| `VITE_API_URL` | Backend URL for the frontend build |
+| `VITE_WS_URL` | Backend WebSocket URL for the frontend build |
 
-Without the Gemini and Deepgram keys, the app still runs but voice features are off.
-
----
-
-## Project structure
-
-```
-RYDER-CALLIX/
-├── backend/
-│   ├── app/
-│   │   ├── routers/       # API routes, including voice
-│   │   ├── services/      # Gemini and voice logic
-│   │   └── main.py
-│   ├── tests/
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── pages/         # LiveDemo and the account pages
-│   │   └── api.js
-│   └── public/
-├── .env.example
-├── start.bat
-└── README.md
-```
+Without the Gemini and Deepgram keys the app starts, but voice features stay off.
 
 ---
 
-## Deploy on Render (free)
+## Voice WebSocket
 
-The repo has `render.yaml` and a `Dockerfile`, so one Render web service runs the API
-and serves the app from the same address.
+Endpoint: `WS /api/voice/conversation?token=<jwt>`
 
-1. Push this repo to GitHub.
-2. In Render, choose **New → Blueprint** and pick this repo.
-3. Add the two keys when Render asks: `GEMINI_API_KEY` and `DEEPGRAM_API_KEY`.
-4. Wait for the first build, then open the service URL.
+**Client sends**
 
-Health check path: `/api/health`. Render needs no other setting.
+| Message | Meaning |
+|---|---|
+| `{"type":"start","voice":"female\|female2\|male\|male2","language":"auto","history":[]}` | Open a session |
+| binary frames | 16 kHz mono linear16 PCM |
+| `{"type":"text","text":"..."}` | Text turn |
+| `{"type":"interrupt"}` | Stop the current answer |
+| `{"type":"end_call"}` | Close the session |
+
+**Server sends**
+
+| Message | Meaning |
+|---|---|
+| `{"type":"session_started", ...}` | Session is ready |
+| `{"type":"transcript","role":"user\|assistant","text":"...","final":true}` | Turn text |
+| `{"type":"status","state":"processing\|speaking\|listening"}` | State change |
+| `{"type":"interrupt"}` | Drop local audio now |
+| binary frames | 16 kHz mono linear16 PCM of the answer |
+
+---
+
+## Scripts
+
+**Frontend**
+
+```bash
+npm run dev      # dev server
+npm run build    # production build
+npm run preview  # preview a build
+npm run lint     # oxlint
+```
+
+**Backend**
+
+```bash
+python -m pytest                      # tests
+python -m uvicorn app.main:app --reload
+```
+
+---
+
+## Deployment
+
+`render.yaml` and `Dockerfile` are ready. One Render web service runs the API and serves the built app from the same address.
+
+1. Connect the GitHub repo in Render as a **Blueprint**.
+2. Add `GEMINI_API_KEY` and `DEEPGRAM_API_KEY`.
+3. Open the service URL after the first build.
+
+Health check path: `/api/health`.
 
 Notes:
 
-- Render's free disk is temporary. The SQLite database resets when the service restarts.
-- A free service sleeps after some minutes without traffic. The first request can take about a minute.
-
----
-
-## Testing
-
-```bash
-cd backend
-python -m pytest
-```
-
-```bash
-cd frontend
-npm run build
-```
+- Render's free disk is temporary, so the SQLite database resets on restart.
+- A free service sleeps after idle time. The first request can take about a minute.
 
 ---
 
 ## Notes
 
-- SQLite is the default for local work. Set `DATABASE_URL` to use PostgreSQL.
-- Voice calls work in the browser, not over the telephone network.
-- The voice page needs microphone permission from the browser.
+- The browser needs microphone permission. Voice works only on `https` or `localhost`.
+- The AI answers in English. If speech arrives in another script, it is written in Roman letters first.
+- If someone asks whether it is a machine, it says yes in one short sentence, then carries on.
+- Telephony is not included. The app runs in the browser only.
+
+---
+
+## License
+
+MIT
+
+---
+
+**Live:** https://ryder-callix-942g8x-preview.freebuff.site
