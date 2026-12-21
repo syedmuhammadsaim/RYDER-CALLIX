@@ -130,7 +130,7 @@ See `.env.example`. Never commit `.env` or secrets. Key variables:
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | Database connection string (SQLite default) |
-| `JWT_SECRET` | Secret for JWT signing |
+| `SECRET_KEY` | Secret for JWT signing |
 | `GEMINI_API_KEY` | Google Gemini API key |
 | `GEMINI_MODEL` | Gemini model name |
 | `DEEPGRAM_API_KEY` | Deepgram API key for STT |
