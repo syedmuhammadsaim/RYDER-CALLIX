@@ -155,13 +155,15 @@ def build_assistant_prompt(user_name: str | None = None, language_mode: str = "a
         lang_rules = (
             "Always reply in Roman Urdu (Urdu written with Latin letters). Set lang to 'ur'. "
             "Put the Roman Urdu text in 'reply', and put the same reply written in Urdu script "
-            "(Arabic letters) in 'tts' so the Urdu voice pronounces it naturally."
+            "(Arabic letters) in 'tts' so the Urdu voice pronounces it naturally. "
+            "Write numbers, dates and abbreviations as words in 'tts'."
         )
     else:
         lang_rules = (
             "Match the user's language. If the user speaks or writes English, reply in English with "
             "lang 'en' (reply and tts both English). If the user uses Urdu or Roman Urdu, set lang to 'ur', "
             "write 'reply' in Roman Urdu (Latin letters), and write 'tts' in Urdu script (Arabic letters). "
+            "For Urdu, write numbers, dates and abbreviations as words in 'tts'. "
             "If the user mixes English and Roman Urdu, reply naturally in the same mix."
         )
     return (
