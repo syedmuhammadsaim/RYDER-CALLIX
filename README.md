@@ -6,7 +6,7 @@
 
 **A browser voice assistant. You speak, it listens, thinks, and answers with a natural voice.**
 
-[✨ Features](#-features) · [🛠️ Stack](#-tech-stack) · [🚀 Quick start](#-quick-start-windows) · [☁️ Deploy](#-deployment) · [👤 Author](#-author)
+[✨ Features](#-features) · [🛠️ Stack](#-tech-stack) · [🚀 Getting started](#-getting-started) · [☁️ Deploy](#-deployment) · [👤 Author](#-author)
 
 [![Open the live app](https://img.shields.io/badge/%E2%96%B6%20Live%20App-ec4899?style=for-the-badge)](https://ryder-callix-942g8x-preview.freebuff.site)
 
@@ -26,6 +26,22 @@
 
 ---
 
+## 📑 Table of contents
+
+- [Overview](#-overview)
+- [Features](#-features)
+- [Tech stack](#-tech-stack)
+- [Getting started](#-getting-started)
+- [Project structure](#-project-structure)
+- [Environment variables](#-environment-variables)
+- [Voice WebSocket API](#-voice-websocket-api)
+- [Scripts](#-scripts)
+- [Deployment](#-deployment)
+- [Notes](#-notes)
+- [Author](#-author)
+
+---
+
 ## 📖 Overview
 
 RYDER-CALLIX is a small full-stack app for real-time voice chat.
@@ -40,6 +56,8 @@ RYDER-CALLIX is a small full-stack app for real-time voice chat.
 
 The home page is the voice page. There is one section and one job: talk.
 
+---
+
 ## ✨ Features
 
 - **Live voice chat** — microphone in, voice out. No phone line needed.
@@ -50,6 +68,8 @@ The home page is the voice page. There is one section and one job: talk.
 - **Roman text only** — Hindi, Urdu or other scripts in speech are written in Roman letters.
 - **Turn history** — the text of each turn stays on screen.
 - **Call records** — a signed-in user gets each call saved with its transcript.
+
+---
 
 ## 🛠️ Tech stack
 
@@ -63,6 +83,44 @@ The home page is the voice page. There is one section and one job: talk.
 | Voice | Deepgram Aura-2 (streamed PCM) |
 | Database | SQLite (default) or PostgreSQL |
 | Auth | JWT, bcrypt |
+
+---
+
+## 🚀 Getting started
+
+### Windows (one click)
+
+```bat
+start.bat
+```
+
+The file starts the backend on `http://127.0.0.1:8000`, starts the frontend on `http://localhost:5173`, and opens the browser. Keep both windows open.
+
+### Manual setup
+
+**Backend**
+
+```bash
+cd backend
+pip install -r requirements.txt
+cp ../.env.example .env     # then add your API keys
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+- Health check: `http://127.0.0.1:8000/api/health`
+- API docs: `http://127.0.0.1:8000/docs`
+
+**Frontend**
+
+```bash
+cd frontend
+npm install
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+- App: `http://localhost:5173`
+
+---
 
 ## 📁 Project structure
 
@@ -98,37 +156,7 @@ RYDER-CALLIX/
 └── .env.example
 ```
 
-## 🚀 Quick start (Windows)
-
-```bat
-start.bat
-```
-
-The file starts the backend on `http://127.0.0.1:8000`, starts the frontend on `http://localhost:5173`, and opens the browser. Keep both windows open.
-
-## 💻 Manual setup
-
-### Backend
-
-```bash
-cd backend
-pip install -r requirements.txt
-cp ../.env.example .env     # then add your API keys
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-- Health check: `http://127.0.0.1:8000/api/health`
-- API docs: `http://127.0.0.1:8000/docs`
-
-### Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev -- --host 127.0.0.1 --port 5173
-```
-
-- App: `http://localhost:5173`
+---
 
 ## ⚙️ Environment variables
 
@@ -147,7 +175,9 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 
 Without the Gemini and Deepgram keys the app starts, but voice features stay off.
 
-## 🔌 Voice WebSocket
+---
+
+## 🔌 Voice WebSocket API
 
 Endpoint: `WS /api/voice/conversation?token=<jwt>`
 
@@ -171,6 +201,8 @@ Endpoint: `WS /api/voice/conversation?token=<jwt>`
 | `{"type":"interrupt"}` | Drop local audio now |
 | binary frames | 16 kHz mono linear16 PCM of the answer |
 
+---
+
 ## 📜 Scripts
 
 **Frontend**
@@ -189,6 +221,8 @@ python -m pytest                      # tests
 python -m uvicorn app.main:app --reload
 ```
 
+---
+
 ## ☁️ Deployment
 
 `render.yaml` and `Dockerfile` are ready. One Render web service runs the API and serves the built app from the same address.
@@ -204,6 +238,8 @@ Notes:
 - Render's free disk is temporary, so the SQLite database resets on restart.
 - A free service sleeps after idle time. The first request can take about a minute.
 
+---
+
 ## 📝 Notes
 
 - The browser needs microphone permission. Voice works only on `https` or `localhost`.
@@ -216,6 +252,7 @@ Notes:
 ## 👤 Author
 
 **Syed Muhammad Saim**
+
 - **🌐 Live Platform:** [https://ryder-callix-942g8x-preview.freebuff.site](https://ryder-callix-942g8x-preview.freebuff.site)
 - **GitHub:** [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
 - **Email:** [syedmuhammadsaim.contact@gmail.com](mailto:syedmuhammadsaim.contact@gmail.com)
