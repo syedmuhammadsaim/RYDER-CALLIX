@@ -112,7 +112,7 @@ function Protected({ children }) {
 
 function AppShell() {
   const location = useLocation();
-  const hideChrome = location.pathname === "/login" || location.pathname === "/register" || location.pathname.startsWith("/app");
+  const hideChrome = location.pathname === "/login" || location.pathname === "/register" || location.pathname === "/live-demo" || location.pathname.startsWith("/app");
   return (
     <>
       {!hideChrome && <Navbar />}

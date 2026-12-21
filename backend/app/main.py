@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from app.database import init_db
-from app.routers import auth, business, ai_config, faqs, calls, analytics, escalations, settings as settings_router, voice
+from app.routers import auth, business, ai_config, faqs, calls, analytics, escalations, settings as settings_router, voice, voice_conversation
 
 app = FastAPI(title="RYDER-CALLIX API", version="1.0.0")
 
@@ -29,6 +29,7 @@ app.include_router(analytics.router, prefix="/api/analytics", tags=["analytics"]
 app.include_router(escalations.router, prefix="/api/escalations", tags=["escalations"])
 app.include_router(settings_router.router, prefix="/api/settings", tags=["settings"])
 app.include_router(voice.router, prefix="/api/voice", tags=["voice"])
+app.include_router(voice_conversation.router, prefix="/api/voice", tags=["voice"])
 
 @app.get("/api/health")
 def health():
