@@ -18,8 +18,6 @@
 
 <img src="docs/screenshot.png" width="620" alt="RYDER-CALLIX voice page" />
 
-  <br />
-
   <p align="center">
     <em>🌐 <b>RYDER-CALLIX Live App</b> &nbsp;•&nbsp; <a href="https://ryder-callix-942g8x-preview.freebuff.site" target="_blank"><b>ryder-callix-942g8x-preview.freebuff.site</b></a></em>
   </p>
@@ -27,8 +25,6 @@
 </div>
 
 ---
-
-<br />
 
 ## 📖 Overview
 
@@ -44,10 +40,6 @@ RYDER-CALLIX is a small full-stack app for real-time voice chat.
 
 The home page is the voice page. There is one section and one job: talk.
 
----
-
-<br />
-
 ## ✨ Features
 
 - **Live voice chat** — microphone in, voice out. No phone line needed.
@@ -58,10 +50,6 @@ The home page is the voice page. There is one section and one job: talk.
 - **Roman text only** — Hindi, Urdu or other scripts in speech are written in Roman letters.
 - **Turn history** — the text of each turn stays on screen.
 - **Call records** — a signed-in user gets each call saved with its transcript.
-
----
-
-<br />
 
 ## 🛠️ Tech stack
 
@@ -75,10 +63,6 @@ The home page is the voice page. There is one section and one job: talk.
 | Voice | Deepgram Aura-2 (streamed PCM) |
 | Database | SQLite (default) or PostgreSQL |
 | Auth | JWT, bcrypt |
-
----
-
-<br />
 
 ## 📁 Project structure
 
@@ -114,10 +98,6 @@ RYDER-CALLIX/
 └── .env.example
 ```
 
----
-
-<br />
-
 ## 🚀 Quick start (Windows)
 
 ```bat
@@ -126,12 +106,7 @@ start.bat
 
 The file starts the backend on `http://127.0.0.1:8000`, starts the frontend on `http://localhost:5173`, and opens the browser. Keep both windows open.
 
----
-
-<br />
-
 ## 💻 Manual setup
-<br />
 
 ### Backend
 
@@ -144,7 +119,6 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 - Health check: `http://127.0.0.1:8000/api/health`
 - API docs: `http://127.0.0.1:8000/docs`
-<br />
 
 ### Frontend
 
@@ -155,10 +129,6 @@ npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
 - App: `http://localhost:5173`
-
----
-
-<br />
 
 ## ⚙️ Environment variables
 
@@ -176,10 +146,6 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `VITE_WS_URL` | Backend WebSocket URL for the frontend build |
 
 Without the Gemini and Deepgram keys the app starts, but voice features stay off.
-
----
-
-<br />
 
 ## 🔌 Voice WebSocket
 
@@ -205,10 +171,6 @@ Endpoint: `WS /api/voice/conversation?token=<jwt>`
 | `{"type":"interrupt"}` | Drop local audio now |
 | binary frames | 16 kHz mono linear16 PCM of the answer |
 
----
-
-<br />
-
 ## 📜 Scripts
 
 **Frontend**
@@ -227,10 +189,6 @@ python -m pytest                      # tests
 python -m uvicorn app.main:app --reload
 ```
 
----
-
-<br />
-
 ## ☁️ Deployment
 
 `render.yaml` and `Dockerfile` are ready. One Render web service runs the API and serves the built app from the same address.
@@ -246,10 +204,6 @@ Notes:
 - Render's free disk is temporary, so the SQLite database resets on restart.
 - A free service sleeps after idle time. The first request can take about a minute.
 
----
-
-<br />
-
 ## 📝 Notes
 
 - The browser needs microphone permission. Voice works only on `https` or `localhost`.
@@ -259,17 +213,12 @@ Notes:
 
 ---
 
-<br />
-
 ## 👤 Author
 
-<br />
-
 **Syed Muhammad Saim**
-* **🌐 Live Platform:** [https://ryder-callix-942g8x-preview.freebuff.site](https://ryder-callix-942g8x-preview.freebuff.site)
-* **GitHub:** [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
-* **Email:** [syedmuhammadsaim.contact@gmail.com](mailto:syedmuhammadsaim.contact@gmail.com)
-* **Repository:** [syedmuhammadsaim/RYDER-CALLIX](https://github.com/syedmuhammadsaim/RYDER-CALLIX)
-* **Status:** Verified Active Production Platform
-* **Contributions:** Open to Pull Requests, Code Reviews & Community Discussions
-
+- **🌐 Live Platform:** [https://ryder-callix-942g8x-preview.freebuff.site](https://ryder-callix-942g8x-preview.freebuff.site)
+- **GitHub:** [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
+- **Email:** [syedmuhammadsaim.contact@gmail.com](mailto:syedmuhammadsaim.contact@gmail.com)
+- **Repository:** [syedmuhammadsaim/RYDER-CALLIX](https://github.com/syedmuhammadsaim/RYDER-CALLIX)
+- **Status:** Verified Active Production Platform
+- **Contributions:** Open to Pull Requests, Code Reviews & Community Discussions
