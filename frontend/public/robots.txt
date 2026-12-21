@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ryder-callix-942g8x.freebuff.site/sitemap.xml
+Host: https://ryder-callix-942g8x.freebuff.site

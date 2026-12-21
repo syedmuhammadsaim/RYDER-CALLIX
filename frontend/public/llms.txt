@@ -1,0 +1,32 @@
+# RYDER-CALLIX
+
+> RYDER-CALLIX is a browser voice assistant. You speak, it listens, thinks, and answers with a natural voice. Pick a woman or a man voice and talk in real time.
+
+## About
+
+- Product: RYDER-CALLIX voice assistant
+- Live URL: https://ryder-callix-942g8x.freebuff.site
+- Source: https://github.com/syedmuhammadsaim/RYDER-CALLIX
+
+## What it does
+
+- Real-time voice chat in the browser (microphone in, voice out).
+- Barge-in: speak while the AI talks and it stops and listens.
+- Four natural voices: Thalia and Helena (women), Arcas and Orion (men).
+- Answers are always in English. Speech in other scripts is written in Roman letters.
+- Turn history stays on screen. Signed-in users get call records.
+
+## Tech stack
+
+- Frontend: React 19, Vite 8, React Router
+- Backend: FastAPI, SQLAlchemy, Pydantic
+- Realtime: WebSocket, 16 kHz mono linear16 PCM
+- Speech to text: Deepgram Nova-3
+- Answers: Google Gemini
+- Voice: Deepgram Aura-2
+
+## Links
+
+- Live: https://ryder-callix-942g8x-preview.freebuff.site
+- GitHub: https://github.com/syedmuhammadsaim/RYDER-CALLIX
+- README: https://github.com/syedmuhammadsaim/RYDER-CALLIX#readme
