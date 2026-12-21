@@ -12,23 +12,22 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0f172a?style=flat-square&logo=fastapi&logoColor=009688)
 ![Deepgram](https://img.shields.io/badge/Deepgram-Nova--3%20%2B%20Aura--2-13EF93?style=flat-square)
 ![Gemini](https://img.shields.io/badge/Gemini-Google-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-0f172a?style=flat-square)
 
-[Live app](https://ryder-callix-942g8x-preview.freebuff.site) · [Features](#features) · [Stack](#tech-stack) · [Quick start](#quick-start-windows) · [Deploy](#deployment)
+[Live app](https://ryder-callix-942g8x-preview.freebuff.site) · [Features](#-features) · [Stack](#-tech-stack) · [Quick start](#-quick-start-windows) · [Deploy](#-deployment) · [Author](#-author)
 
-<img src="docs/screenshot.png" width="380" alt="RYDER-CALLIX voice page" />
+<img src="docs/screenshot.png" width="620" alt="RYDER-CALLIX voice page" />
 
 </div>
 
 ---
 
-## Live
+## 🌐 Live
 
 **App:** https://ryder-callix-942g8x-preview.freebuff.site
 
 ---
 
-## Overview
+## 📖 Overview
 
 RYDER-CALLIX is a small full-stack app for real-time voice chat.
 
@@ -44,7 +43,7 @@ The home page is the voice page. There is one section and one job: talk.
 
 ---
 
-## Features
+## ✨ Features
 
 - **Live voice chat** — microphone in, voice out. No phone line needed.
 - **Barge-in** — speak while the AI talks, and it stops and listens.
@@ -57,11 +56,11 @@ The home page is the voice page. There is one section and one job: talk.
 
 ---
 
-## Tech stack
+## 🛠️ Tech stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19, Vite, React Router |
+| Frontend | React 19, Vite 8, React Router |
 | Backend | FastAPI, SQLAlchemy, Pydantic |
 | Realtime | WebSocket, 16 kHz mono linear16 PCM |
 | Speech to text | Deepgram Nova-3 (live stream) |
@@ -72,7 +71,7 @@ The home page is the voice page. There is one section and one job: talk.
 
 ---
 
-## Project structure
+## 📁 Project structure
 
 ```
 RYDER-CALLIX/
@@ -108,7 +107,7 @@ RYDER-CALLIX/
 
 ---
 
-## Quick start (Windows)
+## 🚀 Quick start (Windows)
 
 ```bat
 start.bat
@@ -118,7 +117,7 @@ The file starts the backend on `http://127.0.0.1:8000`, starts the frontend on `
 
 ---
 
-## Manual setup
+## 💻 Manual setup
 
 ### Backend
 
@@ -144,7 +143,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 ---
 
-## Environment variables
+## ⚙️ Environment variables
 
 Copy `.env.example` to `.env`. Never commit `.env`.
 
@@ -163,7 +162,7 @@ Without the Gemini and Deepgram keys the app starts, but voice features stay off
 
 ---
 
-## Voice WebSocket
+## 🔌 Voice WebSocket
 
 Endpoint: `WS /api/voice/conversation?token=<jwt>`
 
@@ -189,7 +188,7 @@ Endpoint: `WS /api/voice/conversation?token=<jwt>`
 
 ---
 
-## Scripts
+## 📜 Scripts
 
 **Frontend**
 
@@ -209,7 +208,7 @@ python -m uvicorn app.main:app --reload
 
 ---
 
-## Deployment
+## ☁️ Deployment
 
 `render.yaml` and `Dockerfile` are ready. One Render web service runs the API and serves the built app from the same address.
 
@@ -226,7 +225,7 @@ Notes:
 
 ---
 
-## Notes
+## 📝 Notes
 
 - The browser needs microphone permission. Voice works only on `https` or `localhost`.
 - The AI answers in English. If speech arrives in another script, it is written in Roman letters first.
@@ -235,10 +234,23 @@ Notes:
 
 ---
 
-## License
+## 👤 Author
 
-MIT
+**Syed Muhammad Saim**
+
+- GitHub: [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
+- Email: [syedmuhammadsaim.contact@gmail.com](mailto:syedmuhammadsaim.contact@gmail.com)
+
+If this project helps you, a ⭐ on the repo is enough.
 
 ---
 
+<div align="center">
+
 **Live:** https://ryder-callix-942g8x-preview.freebuff.site
+
+<a href="https://ryder-callix-942g8x-preview.freebuff.site">
+  <img src="docs/logo.svg" width="44" alt="RYDER-CALLIX" />
+</a>
+
+</div>
